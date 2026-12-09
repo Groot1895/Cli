@@ -1,0 +1,3370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dr. Kalaiarasan Kalaichelvan — Clinical Portal & Prescription System</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & CLINICAL THEME VARIABLES
+       ========================================================================== */
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-surface-subtle: #f8fafc;
+      --bg-glass: rgba(255, 255, 255, 0.86);
+      --border-light: #e2e8f0;
+      --border-focus: #0284c7;
+      --primary: #0f4c81;        /* Deep Clinical Navy */
+      --primary-light: #0284c7;  /* Medical Cerulean */
+      --primary-soft: #e0f2fe;
+      --accent-teal: #0d9488;
+      --accent-teal-soft: #ccfbf1;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --warning: #d97706;
+      --warning-soft: #fef3c7;
+      --success: #059669;
+      --success-soft: #d1fae5;
+      --text-main: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.07), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 20px 35px -10px rgba(15, 23, 42, 0.14);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --radius-pill: 9999px;
+      --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: radial-gradient(circle at 12% 10%, #e0f2fe 0%, transparent 35%),
+                  radial-gradient(circle at 88% 90%, #ccfbf1 0%, transparent 35%),
+                  var(--bg-app);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* ==========================================================================
+       ANIMATIONS & TRANSITIONS
+       ========================================================================== */
+    @keyframes viewReveal {
+      from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.992);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes modalFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes modalPop {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes pulseShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    .animate-shake {
+      animation: pulseShake 0.25s var(--ease-fluid);
+      border-color: var(--danger) !important;
+      box-shadow: 0 0 0 3px var(--danger-soft) !important;
+    }
+
+    .view-container {
+      display: none;
+      animation: viewReveal 0.45s var(--ease-fluid) forwards;
+    }
+
+    .view-container.active {
+      display: block;
+    }
+
+    /* ==========================================================================
+       TOP NAVIGATION BAR (PERSISTENT ROLE SWITCHER & STATUS)
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      background: var(--bg-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.85);
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      transition: all 0.3s var(--ease-fluid);
+    }
+
+    .topbar.hidden {
+      display: none;
+    }
+
+    .brand-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.15rem;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.28);
+    }
+
+    .brand-meta h4 {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: -0.01em;
+    }
+
+    .brand-meta span {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .role-switcher {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--bg-surface-subtle);
+      padding: 0.3rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-light);
+      flex-wrap: wrap;
+    }
+
+    .role-tab {
+      border: none;
+      background: transparent;
+      padding: 0.42rem 0.9rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.25s var(--ease-fluid);
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .role-tab:hover {
+      color: var(--primary);
+      background: rgba(2, 132, 199, 0.08);
+    }
+
+    .role-tab.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(15, 76, 129, 0.25);
+    }
+
+    .user-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .active-user-badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 0.35rem 0.75rem;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-mono);
+    }
+
+    /* ==========================================================================
+       BUTTONS & INTERACTIVE CONTROLS
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      font-family: var(--font-sans);
+      font-weight: 600;
+      font-size: 0.86rem;
+      padding: 0.62rem 1.15rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.24s var(--ease-fluid);
+      user-select: none;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.24);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 6px 18px rgba(2, 132, 199, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .btn-teal {
+      background: linear-gradient(135deg, #0f766e 0%, var(--accent-teal) 100%);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.24);
+    }
+
+    .btn-teal:hover {
+      box-shadow: 0 6px 18px rgba(13, 148, 136, 0.34);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: #fff;
+      border-color: var(--border-light);
+      color: var(--text-secondary);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--primary-light);
+      color: var(--primary);
+      background: var(--bg-surface-subtle);
+    }
+
+    .btn-danger-soft {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .btn-danger-soft:hover {
+      background: #fecaca;
+    }
+
+    .btn-sm {
+      padding: 0.38rem 0.72rem;
+      font-size: 0.78rem;
+    }
+
+    /* ==========================================================================
+       1. LOGIN VIEW
+       ========================================================================== */
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      padding: 2.25rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, var(--primary), var(--primary-light), var(--accent-teal));
+    }
+
+    .login-header {
+      text-align: center;
+      margin-bottom: 1.75rem;
+    }
+
+    .login-emblem {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 1rem;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.65rem;
+      box-shadow: 0 10px 22px rgba(2, 132, 199, 0.28);
+    }
+
+    .login-header h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.02em;
+    }
+
+    .login-header p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 0.3rem;
+    }
+
+    .quick-roles {
+      margin-top: 1.5rem;
+      padding-top: 1.25rem;
+      border-top: 1px dashed var(--border-light);
+    }
+
+    .quick-roles-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 0.65rem;
+      text-align: center;
+    }
+
+    .quick-role-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.55rem;
+    }
+
+    .quick-role-btn {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 0.55rem 0.75rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.22s var(--ease-fluid);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .quick-role-btn:hover {
+      border-color: var(--primary-light);
+      background: var(--primary-soft);
+      transform: translateY(-2px);
+    }
+
+    .quick-role-btn strong {
+      font-size: 0.82rem;
+      color: var(--primary);
+    }
+
+    .quick-role-btn span {
+      font-size: 0.71rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ==========================================================================
+       MAIN CLINICAL SHEET CONTAINER (RECEPTIONIST / NURSE / DOCTOR)
+       ========================================================================== */
+    .main-stage {
+      max-width: 1140px;
+      margin: 1.75rem auto 4rem;
+      padding: 0 1.25rem;
+    }
+
+    .clinic-letterhead {
+      background: linear-gradient(135deg, #0b3963 0%, #0f4c81 55%, #0369a1 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 1.65rem 2rem;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .clinic-letterhead::after {
+      content: '+';
+      position: absolute;
+      right: 1.5rem;
+      bottom: -2.2rem;
+      font-size: 9rem;
+      font-weight: 800;
+      color: rgba(255, 255, 255, 0.05);
+      pointer-events: none;
+    }
+
+    .doc-identity h2 {
+      font-size: 1.42rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+
+    .doc-identity .creds {
+      font-size: 0.9rem;
+      color: #bae6fd;
+      font-weight: 600;
+      margin-top: 0.2rem;
+    }
+
+    .doc-identity .reg-badge {
+      display: inline-block;
+      margin-top: 0.55rem;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 0.25rem 0.7rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-family: var(--font-mono);
+    }
+
+    .clinic-meta {
+      text-align: right;
+      font-size: 0.84rem;
+      line-height: 1.65;
+      color: #e0f2fe;
+    }
+
+    .clinic-meta strong {
+      color: #ffffff;
+    }
+
+    @media (max-width: 720px) {
+      .clinic-meta {
+        text-align: left;
+      }
+    }
+
+    /* ==========================================================================
+       CLINICAL CARDS & FORM CONTROLS
+       ========================================================================== */
+    .clinical-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 1.65rem 1.85rem;
+      margin-bottom: 1.5rem;
+      transition: box-shadow 0.3s var(--ease-fluid);
+    }
+
+    .clinical-card:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 0.85rem;
+      margin-bottom: 1.35rem;
+      border-bottom: 2px solid var(--bg-surface-subtle);
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .section-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.22rem 0.65rem;
+      border-radius: var(--radius-pill);
+      background: var(--primary-soft);
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 1.15rem;
+    }
+
+    .col-12 { grid-column: span 12; }
+    .col-8  { grid-column: span 8; }
+    .col-6  { grid-column: span 6; }
+    .col-4  { grid-column: span 4; }
+    .col-3  { grid-column: span 3; }
+    .col-2  { grid-column: span 2; }
+
+    @media (max-width: 860px) {
+      .col-6, .col-4, .col-3, .col-8 { grid-column: span 6; }
+      .col-2 { grid-column: span 4; }
+    }
+
+    @media (max-width: 560px) {
+      .col-6, .col-4, .col-3, .col-8, .col-2 { grid-column: span 12; }
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.42rem;
+      position: relative;
+    }
+
+    .field-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+
+    .constraint-hint {
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .input-control {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      color: var(--text-main);
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      transition: all 0.2s var(--ease-fluid);
+      outline: none;
+    }
+
+    .input-control:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3.5px rgba(2, 132, 199, 0.14);
+    }
+
+    .input-control[readonly],
+    .input-control:disabled {
+      background: #f1f5f9;
+      color: var(--text-secondary);
+      cursor: not-allowed;
+      border-style: dashed;
+    }
+
+    .input-control.calendar-trigger {
+      cursor: pointer;
+      background: #ffffff;
+      border-style: solid;
+      padding-right: 2.3rem;
+    }
+
+    .calendar-icon-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .calendar-icon-wrap svg {
+      position: absolute;
+      right: 0.8rem;
+      width: 17px;
+      height: 17px;
+      color: var(--primary-light);
+      pointer-events: none;
+    }
+
+    .validation-feedback {
+      font-size: 0.74rem;
+      color: var(--danger);
+      min-height: 1rem;
+      opacity: 0;
+      transform: translateY(-3px);
+      transition: all 0.2s ease;
+    }
+
+    .validation-feedback.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Radio & Checkbox Pills */
+    .radio-pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+    }
+
+    .radio-pill {
+      position: relative;
+      cursor: pointer;
+    }
+
+    .radio-pill input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .radio-pill span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.52rem 0.95rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-light);
+      background: var(--bg-surface-subtle);
+      color: var(--text-secondary);
+      transition: all 0.2s var(--ease-fluid);
+    }
+
+    .radio-pill input:checked + span {
+      background: var(--primary-soft);
+      border-color: var(--primary-light);
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.14);
+    }
+
+    /* BP Dual Input Box */
+    .bp-dual-box {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 0.25rem 0.6rem;
+      transition: all 0.2s var(--ease-fluid);
+    }
+
+    .bp-dual-box:focus-within {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3.5px rgba(2, 132, 199, 0.14);
+    }
+
+    .bp-dual-box input {
+      width: 100%;
+      border: none;
+      outline: none;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 0.38rem 0.2rem;
+      background: transparent;
+      color: var(--text-main);
+    }
+
+    .bp-slash {
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--text-muted);
+    }
+
+    .vital-mono {
+      font-family: var(--font-mono);
+      font-weight: 700;
+    }
+
+    /* Allergy Box */
+    .allergy-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      background: var(--bg-surface-subtle);
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+    }
+
+    .nkda-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--primary);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .nkda-check input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       MARKDOWN EDITOR & NUMBERED-LIST ONLY MARKDOWN FIELDS
+       ========================================================================== */
+    .md-wrapper {
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: var(--bg-surface);
+      transition: border-color 0.2s ease;
+    }
+
+    .md-wrapper:focus-within {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3.5px rgba(2, 132, 199, 0.12);
+    }
+
+    .md-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.45rem 0.75rem;
+      background: var(--bg-surface-subtle);
+      border-bottom: 1px solid var(--border-light);
+      flex-wrap: wrap;
+    }
+
+    .md-tools {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .md-btn {
+      border: 1px solid var(--border-light);
+      background: #fff;
+      color: var(--text-secondary);
+      border-radius: 6px;
+      padding: 0.24rem 0.55rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .md-btn:hover {
+      border-color: var(--primary-light);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .md-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    @media (max-width: 720px) {
+      .md-split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .md-textarea {
+      width: 100%;
+      min-height: 108px;
+      border: none;
+      outline: none;
+      padding: 0.75rem 0.9rem;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      line-height: 1.55;
+      resize: vertical;
+      color: var(--text-main);
+    }
+
+    .md-preview {
+      padding: 0.75rem 0.95rem;
+      background: #fafcff;
+      border-left: 1px solid var(--border-light);
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      overflow-y: auto;
+      min-height: 108px;
+    }
+
+    .md-preview ul, .md-preview ol {
+      padding-left: 1.35rem;
+      margin: 0.25rem 0;
+    }
+
+    .md-preview li {
+      margin-bottom: 0.2rem;
+    }
+
+    .md-preview-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+      display: block;
+    }
+
+    /* ==========================================================================
+       STRUCTURED PRESCRIPTION & REGULAR MEDICATION CHARTS
+       ========================================================================== */
+    .rx-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.9rem;
+    }
+
+    .rx-symbol {
+      font-family: Georgia, serif;
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--primary);
+      line-height: 1;
+    }
+
+    .table-scroll-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      background: #fff;
+    }
+
+    .med-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 860px;
+    }
+
+    .med-table th {
+      background: #f1f5f9;
+      color: var(--primary);
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 0.7rem 0.65rem;
+      text-align: left;
+      border-bottom: 1.5px solid var(--border-light);
+    }
+
+    .med-table td {
+      padding: 0.5rem 0.55rem;
+      border-bottom: 1px solid var(--border-light);
+      vertical-align: top;
+      position: relative;
+    }
+
+    .med-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .med-table .sno-cell {
+      width: 48px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--text-muted);
+      padding-top: 0.85rem;
+    }
+
+    .tbl-input {
+      width: 100%;
+      padding: 0.48rem 0.6rem;
+      font-size: 0.84rem;
+      border: 1.5px solid var(--border-light);
+      border-radius: 7px;
+      font-family: var(--font-sans);
+      outline: none;
+      transition: all 0.18s ease;
+      background: #fff;
+    }
+
+    .tbl-input:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+    }
+
+    .tbl-textarea {
+      width: 100%;
+      min-height: 38px;
+      padding: 0.45rem 0.6rem;
+      font-size: 0.82rem;
+      border: 1.5px solid var(--border-light);
+      border-radius: 7px;
+      font-family: var(--font-sans);
+      resize: vertical;
+      outline: none;
+    }
+
+    .tbl-textarea:focus {
+      border-color: var(--border-focus);
+    }
+
+    /* Smart Autocomplete Popover for Form & Dosage */
+    .combo-wrap {
+      position: relative;
+    }
+
+    .smart-dropdown {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      min-width: 155px;
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-lg);
+      z-index: 60;
+      display: none;
+      overflow: hidden;
+      animation: modalPop 0.18s var(--ease-fluid);
+    }
+
+    .smart-dropdown.open {
+      display: block;
+    }
+
+    .smart-opt {
+      padding: 0.48rem 0.75rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background 0.15s ease;
+    }
+
+    .smart-opt:hover {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .smart-opt small {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* Co-morbid Grid */
+    .comorbid-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 0.6rem;
+    }
+
+    .comorbid-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.55rem 0.75rem;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-light);
+      background: var(--bg-surface-subtle);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .comorbid-item:hover {
+      border-color: var(--primary-light);
+    }
+
+    .comorbid-item input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .comorbid-item.checked {
+      background: var(--primary-soft);
+      border-color: var(--primary-light);
+      color: var(--primary);
+    }
+
+    /* ==========================================================================
+       CUSTOM INTERACTIVE CALENDAR POPUP MODAL
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      animation: modalFadeIn 0.22s ease;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .calendar-modal {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 360px;
+      padding: 1.35rem;
+      border: 1px solid var(--border-light);
+      animation: modalPop 0.28s var(--ease-fluid);
+    }
+
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .cal-title-selects {
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    .cal-select {
+      padding: 0.35rem 0.5rem;
+      border-radius: 7px;
+      border: 1px solid var(--border-light);
+      font-weight: 700;
+      font-size: 0.84rem;
+      color: var(--primary);
+      background: var(--bg-surface-subtle);
+      cursor: pointer;
+    }
+
+    .cal-nav-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border-light);
+      background: #fff;
+      cursor: pointer;
+      font-weight: 800;
+      color: var(--primary);
+      transition: all 0.18s ease;
+    }
+
+    .cal-nav-btn:hover {
+      background: var(--primary-soft);
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 0.45rem;
+    }
+
+    .cal-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .cal-day {
+      aspect-ratio: 1;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .cal-day:hover:not(:disabled) {
+      background: var(--primary-soft);
+      color: var(--primary);
+      transform: scale(1.06);
+    }
+
+    .cal-day.selected {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 3px 8px rgba(15, 76, 129, 0.3);
+    }
+
+    .cal-day:disabled {
+      color: #cbd5e1;
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
+
+    .cal-footer {
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       5. ADMIN VIEW STYLES (ACCOUNTS, POPUP DETAILS, LOGS, DB READ/EDIT)
+       ========================================================================== */
+    .admin-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 900px) {
+      .admin-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .staff-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .staff-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 0.9rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+      background: var(--bg-surface-subtle);
+      cursor: pointer;
+      transition: all 0.22s var(--ease-fluid);
+    }
+
+    .staff-item:hover {
+      background: #ffffff;
+      border-color: var(--primary-light);
+      transform: translateX(4px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .staff-item-info strong {
+      display: block;
+      font-size: 0.88rem;
+      color: var(--text-main);
+    }
+
+    .staff-item-info span {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 0 3px var(--success-soft);
+    }
+
+    /* Staff Details Popup Modal */
+    .staff-modal-card {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      max-width: 440px;
+      width: 100%;
+      padding: 1.75rem;
+      box-shadow: var(--shadow-lg);
+      animation: modalPop 0.28s var(--ease-fluid);
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.6rem 0;
+      border-bottom: 1px solid var(--bg-surface-subtle);
+      font-size: 0.86rem;
+    }
+
+    .detail-row span:first-child {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .detail-row span:last-child {
+      color: var(--text-main);
+      font-weight: 700;
+      font-family: var(--font-mono);
+    }
+
+    /* App Logs Console */
+    .logs-console {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: var(--radius-md);
+      padding: 1rem 1.15rem;
+      font-family: var(--font-mono);
+      font-size: 0.79rem;
+      max-height: 260px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .log-entry {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .log-time {
+      color: #38bdf8;
+      white-space: nowrap;
+    }
+
+    .log-tag {
+      padding: 0.1rem 0.42rem;
+      border-radius: 4px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .log-tag.INFO { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+    .log-tag.AUTH { background: rgba(167, 139, 250, 0.2); color: #c4b5fd; }
+    .log-tag.CLINICAL { background: rgba(52, 211, 153, 0.2); color: #6ee7b7; }
+    .log-tag.DB { background: rgba(251, 191, 36, 0.2); color: #fde68a; }
+
+    /* DB Table Read-Only & Edit Mode */
+    .db-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+    }
+
+    .db-table th {
+      background: var(--bg-surface-subtle);
+      color: var(--primary);
+      text-align: left;
+      padding: 0.65rem 0.8rem;
+      border-bottom: 1.5px solid var(--border-light);
+      font-weight: 800;
+    }
+
+    .db-table td {
+      padding: 0.55rem 0.8rem;
+      border-bottom: 1px solid var(--border-light);
+      font-family: var(--font-mono);
+    }
+
+    .db-cell-input {
+      width: 100%;
+      padding: 0.35rem 0.5rem;
+      border-radius: 6px;
+      border: 1px solid var(--border-light);
+      font-family: var(--font-mono);
+      font-size: 0.81rem;
+      background: #fff;
+      color: var(--text-main);
+    }
+
+    .db-cell-input:disabled {
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-main);
+      cursor: default;
+      padding-left: 0;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: #0f172a;
+      color: #fff;
+      padding: 0.8rem 1.2rem;
+      border-radius: var(--radius-md);
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      z-index: 300;
+      transform: translateY(120%);
+      opacity: 0;
+      transition: all 0.32s var(--ease-fluid);
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .footer-action-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-top: 1.5rem;
+      padding: 1.15rem 1.5rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .legal-note {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       PERSISTENT TOP NAVIGATION BAR (ROLE SWITCHER + LOGOUT)
+       ======================================================================== -->
+  <header id="topbar" class="topbar hidden">
+    <div class="brand-pill">
+      <div class="brand-icon">Rx</div>
+      <div class="brand-meta">
+        <h4>Dr. Kalaiarasan Clinical Portal</h4>
+        <span>Thirukkattuppalli • TNMC Reg. No.: 196541</span>
+      </div>
+    </div>
+
+    <nav class="role-switcher" aria-label="Role Views">
+      <button class="role-tab" data-view="receptionist" onclick="switchView('receptionist')">Receptionist</button>
+      <button class="role-tab" data-view="nurse" onclick="switchView('nurse')">Nurse</button>
+      <button class="role-tab" data-view="doctor" onclick="switchView('doctor')">Doctor</button>
+      <button class="role-tab" data-view="admin" onclick="switchView('admin')">Admin</button>
+    </nav>
+
+    <div class="user-actions">
+      <span id="activeUserLabel" class="active-user-badge">user: guest</span>
+      <button class="btn btn-outline btn-sm" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       1. LOGIN PAGE VIEW
+       ======================================================================== -->
+  <section id="view-login" class="view-container active">
+    <div class="login-wrapper">
+      <div class="login-card">
+        <div class="login-header">
+          <div class="login-emblem">✚</div>
+          <h1>Clinical Portal Sign In</h1>
+          <p>Dr. Kalaiarasan Kalaichelvan, MBBS • General Physician</p>
+        </div>
+
+        <form id="loginForm" onsubmit="handleLogin(event)">
+          <div class="field-group" style="margin-bottom: 1.15rem;">
+            <label class="field-label" for="loginUsername">
+              Username
+              <span class="constraint-hint">reception | nurse | doctor | admin</span>
+            </label>
+            <input
+              type="text"
+              id="loginUsername"
+              class="input-control"
+              placeholder="Enter username (e.g., doctor, nurse, reception, admin)"
+              autocomplete="off"
+              required
+            />
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.78rem;">
+            Login to Portal →
+          </button>
+        </form>
+
+        <div class="quick-roles">
+          <div class="quick-roles-label">Instant Role Access (Mockup Switcher)</div>
+          <div class="quick-role-grid">
+            <button type="button" class="quick-role-btn" onclick="quickLogin('reception.priya', 'receptionist')">
+              <strong>Receptionist View</strong>
+              <span>Patient Details Only</span>
+            </button>
+            <button type="button" class="quick-role-btn" onclick="quickLogin('nurse.kavitha', 'nurse')">
+              <strong>Nurse View</strong>
+              <span>Details + Vitals & C/O</span>
+            </button>
+            <button type="button" class="quick-role-btn" onclick="quickLogin('dr.kalaiarasan', 'doctor')">
+              <strong>Doctor View</strong>
+              <span>Full Prescription Pad</span>
+            </button>
+            <button type="button" class="quick-role-btn" onclick="quickLogin('admin.root', 'admin')">
+              <strong>Admin View</strong>
+              <span>Staff, Logs & DB Edit</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SHARED CLINICAL WORKSPACE (HOSTING RECEPTIONIST, NURSE, AND DOCTOR VIEWS)
+       ======================================================================== -->
+  <main id="clinical-workspace" class="view-container">
+    <div class="main-stage">
+
+      <!-- CLINIC HEADER FROM PDF REFERENCE -->
+      <div class="clinic-letterhead">
+        <div class="doc-identity">
+          <h2>DR. KALAIARASAN KALAICHELVAN</h2>
+          <div class="creds">MBBS | General Physician</div>
+          <div class="reg-badge">TNMC Reg. No.: 196541</div>
+        </div>
+        <div class="clinic-meta">
+          <div><strong>Place:</strong> Thirukkattuppalli</div>
+          <div><strong>Contact:</strong> +91 86374 28429 | kalai.722024@gmail.com</div>
+          <div><strong>Timings:</strong> Mon-Sat, 9:00 AM–1:00 PM &amp; 5:00 PM–9:00 PM</div>
+        </div>
+      </div>
+
+      <!-- ====================================================================
+           SECTION A: PATIENT DETAILS (RECEPTIONIST + NURSE + DOCTOR)
+           ==================================================================== -->
+      <div id="section-patient-details" class="clinical-card">
+        <div class="section-header">
+          <div class="section-title">
+            <span>01. Patient Details</span>
+          </div>
+          <span class="section-badge">Receptionist Desk</span>
+        </div>
+
+        <div class="form-grid">
+          <!-- Patient Name: Alphabets & period (.) only -->
+          <div class="field-group col-6">
+            <label class="field-label" for="ptName">
+              Patient Name
+              <span class="constraint-hint">Alphabets &amp; "." only</span>
+            </label>
+            <input
+              type="text"
+              id="ptName"
+              class="input-control"
+              placeholder="e.g., S. Meenakshi"
+              oninput="enforceNameConstraint(this)"
+            />
+            <span id="ptNameFeedback" class="validation-feedback">Only letters (A–Z) and periods (.) are permitted.</span>
+          </div>
+
+          <!-- Date: Non-editable, pre-filled current date -->
+          <div class="field-group col-3">
+            <label class="field-label" for="ptDate">
+              Date
+              <span class="constraint-hint">Auto / Locked</span>
+            </label>
+            <input
+              type="text"
+              id="ptDate"
+              class="input-control vital-mono"
+              readonly
+            />
+          </div>
+
+          <!-- Visit Type: Radio buttons -->
+          <div class="field-group col-3">
+            <label class="field-label">Visit Type</label>
+            <div class="radio-pill-group">
+              <label class="radio-pill">
+                <input type="radio" name="visitType" value="New" checked onchange="syncPatientState()" />
+                <span>New</span>
+              </label>
+              <label class="radio-pill">
+                <input type="radio" name="visitType" value="Follow-up" onchange="syncPatientState()" />
+                <span>Follow-up</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Patient ID (Individual field) -->
+          <div class="field-group col-3">
+            <label class="field-label" for="ptId">
+              Patient ID
+              <span class="constraint-hint">Individual Field</span>
+            </label>
+            <input
+              type="text"
+              id="ptId"
+              class="input-control vital-mono"
+              placeholder="PT-2026-001"
+              oninput="syncPatientState()"
+            />
+          </div>
+
+          <!-- Phone (Individual field - not merged) -->
+          <div class="field-group col-3">
+            <label class="field-label" for="ptPhone">
+              Phone Number
+              <span class="constraint-hint">Individual Field</span>
+            </label>
+            <input
+              type="tel"
+              id="ptPhone"
+              class="input-control vital-mono"
+              placeholder="+91 98765 43210"
+              oninput="syncPatientState()"
+            />
+          </div>
+
+          <!-- Age / DOB: Calendar pop-up only (no manual input, no today/future dates) -->
+          <div class="field-group col-3">
+            <label class="field-label" for="ptDobDisplay">
+              Date of Birth / Age
+              <span class="constraint-hint">Past dates only</span>
+            </label>
+            <div class="calendar-icon-wrap">
+              <input
+                type="text"
+                id="ptDobDisplay"
+                class="input-control calendar-trigger"
+                placeholder="Select DOB via Calendar"
+                readonly
+                onclick="openCalendar('dob')"
+              />
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+            </div>
+            <span id="ptAgeComputed" class="constraint-hint" style="color: var(--primary); font-weight: 700;">Age: — yrs</span>
+          </div>
+
+          <!-- Gender: Radio buttons -->
+          <div class="field-group col-3">
+            <label class="field-label">Sex / Gender</label>
+            <div class="radio-pill-group">
+              <label class="radio-pill">
+                <input type="radio" name="ptGender" value="M" onchange="syncPatientState()" />
+                <span>M</span>
+              </label>
+              <label class="radio-pill">
+                <input type="radio" name="ptGender" value="F" checked onchange="syncPatientState()" />
+                <span>F</span>
+              </label>
+              <label class="radio-pill">
+                <input type="radio" name="ptGender" value="Other" onchange="syncPatientState()" />
+                <span>Other</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Address -->
+          <div class="field-group col-12">
+            <label class="field-label" for="ptAddress">Address</label>
+            <input
+              type="text"
+              id="ptAddress"
+              class="input-control"
+              placeholder="Door No., Street, Village/Town, Thirukkattuppalli..."
+              oninput="syncPatientState()"
+            />
+          </div>
+        </div>
+
+        <!-- Receptionist Action Bar -->
+        <div id="receptionistActions" class="footer-action-bar" style="margin-top: 1.25rem;">
+          <span class="legal-note">Receptionist Queue: Verify patient demographics before forwarding to Nursing station.</span>
+          <button type="button" class="btn btn-primary" onclick="saveReceptionistRecord()">
+            Save &amp; Forward to Nurse →
+          </button>
+        </div>
+      </div>
+
+      <!-- ====================================================================
+           SECTION B: VITALS & CLINICAL SUMMARY (NURSE + DOCTOR)
+           ==================================================================== -->
+      <div id="section-vitals" class="clinical-card" style="display: none;">
+        <div class="section-header">
+          <div class="section-title">
+            <span>02. Vitals &amp; Clinical Summary</span>
+          </div>
+          <span class="section-badge" style="background: var(--accent-teal-soft); color: #0f766e;">Nursing Assessment</span>
+        </div>
+
+        <div class="form-grid">
+          <!-- BP: number(3) <=300 / number(3) <=300 -->
+          <div class="field-group col-4">
+            <label class="field-label">
+              BP (mmHg)
+              <span class="constraint-hint">max 300 / max 300</span>
+            </label>
+            <div class="bp-dual-box" id="bpBox">
+              <input
+                type="text"
+                id="vitalBpSys"
+                inputmode="numeric"
+                maxlength="3"
+                placeholder="120"
+                oninput="enforceNumericBound(this, 300, 'bpBox')"
+              />
+              <span class="bp-slash">/</span>
+              <input
+                type="text"
+                id="vitalBpDia"
+                inputmode="numeric"
+                maxlength="3"
+                placeholder="80"
+                oninput="enforceNumericBound(this, 300, 'bpBox')"
+              />
+            </div>
+          </div>
+
+          <!-- Pulse: 3 digit <= 199 -->
+          <div class="field-group col-2">
+            <label class="field-label" for="vitalPulse">
+              Pulse (/min)
+              <span class="constraint-hint">&le; 199</span>
+            </label>
+            <input
+              type="text"
+              id="vitalPulse"
+              class="input-control vital-mono"
+              inputmode="numeric"
+              maxlength="3"
+              placeholder="78"
+              oninput="enforceNumericBound(this, 199)"
+            />
+          </div>
+
+          <!-- SpO2: 3 digit <= 100 -->
+          <div class="field-group col-2">
+            <label class="field-label" for="vitalSpo2">
+              SpO2 (%)
+              <span class="constraint-hint">&le; 100</span>
+            </label>
+            <input
+              type="text"
+              id="vitalSpo2"
+              class="input-control vital-mono"
+              inputmode="numeric"
+              maxlength="3"
+              placeholder="98"
+              oninput="enforceNumericBound(this, 100)"
+            />
+          </div>
+
+          <!-- Temp: 3 digit <= 110 -->
+          <div class="field-group col-2">
+            <label class="field-label" for="vitalTemp">
+              Temp (°F)
+              <span class="constraint-hint">&le; 110</span>
+            </label>
+            <input
+              type="text"
+              id="vitalTemp"
+              class="input-control vital-mono"
+              inputmode="numeric"
+              maxlength="3"
+              placeholder="98"
+              oninput="enforceNumericBound(this, 110)"
+            />
+          </div>
+
+          <!-- Weight: 3 digit <= 200 -->
+          <div class="field-group col-2">
+            <label class="field-label" for="vitalWeight">
+              Weight (kg)
+              <span class="constraint-hint">&le; 200</span>
+            </label>
+            <input
+              type="text"
+              id="vitalWeight"
+              class="input-control vital-mono"
+              inputmode="numeric"
+              maxlength="3"
+              placeholder="64"
+              oninput="enforceNumericBound(this, 200)"
+            />
+          </div>
+
+          <!-- Height: 3 digit <= 220 -->
+          <div class="field-group col-3">
+            <label class="field-label" for="vitalHeight">
+              Height (cm)
+              <span class="constraint-hint">&le; 220</span>
+            </label>
+            <input
+              type="text"
+              id="vitalHeight"
+              class="input-control vital-mono"
+              inputmode="numeric"
+              maxlength="3"
+              placeholder="168"
+              oninput="enforceNumericBound(this, 220)"
+            />
+          </div>
+
+          <!-- Known Drug Allergies: NKDA checkbox + Specify -->
+          <div class="field-group col-9">
+            <label class="field-label">Known Drug Allergies</label>
+            <div class="allergy-row">
+              <label class="nkda-check">
+                <input type="checkbox" id="nkdaCheck" onchange="toggleNkda()" />
+                <span>NKDA (No Known Drug Allergies)</span>
+              </label>
+              <div style="flex: 1; min-width: 200px; display: flex; align-items: center; gap: 0.5rem;">
+                <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-secondary);">Specify:</span>
+                <input
+                  type="text"
+                  id="allergySpecify"
+                  class="input-control"
+                  style="padding: 0.45rem 0.75rem;"
+                  placeholder="Enter drug allergy details if not NKDA..."
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Chief Complaints (C/O): Markdown field -->
+          <div class="field-group col-12">
+            <label class="field-label">
+              Chief Complaints (C/O)
+              <span class="constraint-hint">Markdown Supported</span>
+            </label>
+            <div class="md-wrapper">
+              <div class="md-toolbar">
+                <div class="md-tools">
+                  <button type="button" class="md-btn" onclick="insertMdSyntax('chiefComplaints', '**bold**')">B</button>
+                  <button type="button" class="md-btn" onclick="insertMdSyntax('chiefComplaints', '*italic*')">I</button>
+                  <button type="button" class="md-btn" onclick="insertMdSyntax('chiefComplaints', '\n- ')">• Bullet</button>
+                  <button type="button" class="md-btn" onclick="insertMdSyntax('chiefComplaints', '\n1. ')">1. List</button>
+                </div>
+                <span class="constraint-hint">Live Markdown Preview →</span>
+              </div>
+              <div class="md-split">
+                <textarea
+                  id="chiefComplaints"
+                  class="md-textarea"
+                  placeholder="- Fever with chills x 3 days&#10;- Dry cough & throat pain"
+                  oninput="renderStandardMarkdown('chiefComplaints', 'chiefComplaintsPreview')"
+                ></textarea>
+                <div class="md-preview">
+                  <span class="md-preview-label">Formatted Preview</span>
+                  <div id="chiefComplaintsPreview"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Nurse Action Bar -->
+        <div id="nurseActions" class="footer-action-bar" style="margin-top: 1.25rem;">
+          <span class="legal-note">Nursing Station: Ensure all vitals are within validated physiological limits.</span>
+          <button type="button" class="btn btn-teal" onclick="saveNurseRecord()">
+            Save Vitals &amp; Forward to Doctor →
+          </button>
+        </div>
+      </div>
+
+      <!-- ====================================================================
+           SECTION C: DOCTOR CONSULTATION & PRESCRIPTION (DOCTOR VIEW ONLY)
+           ==================================================================== -->
+      <div id="section-doctor" style="display: none;">
+
+        <!-- Clinical Examination & Impression -->
+        <div class="clinical-card">
+          <div class="section-header">
+            <div class="section-title">
+              <span>03. Clinical Examination &amp; Diagnosis</span>
+            </div>
+            <span class="section-badge">Physician Notes</span>
+          </div>
+
+          <div class="form-grid">
+            <!-- Brief History & Examination Findings (O/E): Markdown -->
+            <div class="field-group col-12">
+              <label class="field-label">
+                Brief History &amp; Examination Findings (O/E)
+                <span class="constraint-hint">Markdown Supported</span>
+              </label>
+              <div class="md-wrapper">
+                <div class="md-toolbar">
+                  <div class="md-tools">
+                    <button type="button" class="md-btn" onclick="insertMdSyntax('briefHistory', '**bold**')">B</button>
+                    <button type="button" class="md-btn" onclick="insertMdSyntax('briefHistory', '*italic*')">I</button>
+                    <button type="button" class="md-btn" onclick="insertMdSyntax('briefHistory', '\n- ')">• Bullet</button>
+                    <button type="button" class="md-btn" onclick="insertMdSyntax('briefHistory', '\n1. ')">1. List</button>
+                  </div>
+                  <span class="constraint-hint">Live Markdown Preview →</span>
+                </div>
+                <div class="md-split">
+                  <textarea
+                    id="briefHistory"
+                    class="md-textarea"
+                    placeholder="**CVS:** S1 S2 normal, no murmurs&#10;**RS:** Bilateral air entry equal, clear"
+                    oninput="renderStandardMarkdown('briefHistory', 'briefHistoryPreview')"
+                  ></textarea>
+                  <div class="md-preview">
+                    <span class="md-preview-label">Formatted Preview</span>
+                    <div id="briefHistoryPreview"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Impression: Single line text -->
+            <div class="field-group col-12">
+              <label class="field-label" for="docImpression">
+                Impression
+                <span class="constraint-hint">Single-line text</span>
+              </label>
+              <input
+                type="text"
+                id="docImpression"
+                class="input-control"
+                placeholder="e.g., Acute Viral Upper Respiratory Tract Infection"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Medication Chart (Rx) -->
+        <div class="clinical-card">
+          <div class="rx-banner">
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+              <span class="rx-symbol">℞</span>
+              <div>
+                <div class="section-title" style="margin: 0;">Medication Chart</div>
+                <span class="constraint-hint">Dosage: type "1" for 1-0-0-1 / 1-1-0-1 auto-format, or "q" for q2h schedule</span>
+              </div>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="addRxRow()">+ Add Medicine Row</button>
+          </div>
+
+          <div class="table-scroll-wrap">
+            <table class="med-table" id="rxTable">
+              <thead>
+                <tr>
+                  <th style="width: 52px;">S. No.</th>
+                  <th style="min-width: 190px;">Medicine Name</th>
+                  <th style="width: 135px;">Form</th>
+                  <th style="width: 155px;">Dosage &amp; Freq.</th>
+                  <th style="width: 145px;">Relation to Food</th>
+                  <th style="width: 110px;">Duration</th>
+                  <th style="min-width: 190px;">Special Instructions</th>
+                </tr>
+              </thead>
+              <tbody id="rxTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Investigations & Advice -->
+        <div class="clinical-card">
+          <div class="section-header">
+            <div class="section-title">
+              <span>04. Investigations &amp; Advice</span>
+            </div>
+            <span class="section-badge">Page 2 • Clinical Guidance</span>
+          </div>
+
+          <div class="form-grid">
+            <!-- Investigations / Laboratory Tests Advised: Markdown with ONLY numbered list -->
+            <div class="field-group col-12">
+              <label class="field-label">
+                Investigations / Laboratory Tests Advised
+                <span class="constraint-hint">Markdown • Numbered List Only (1., 2., 3...)</span>
+              </label>
+              <div class="md-wrapper">
+                <div class="md-toolbar">
+                  <div class="md-tools">
+                    <button type="button" class="md-btn" onclick="appendNumberedItem('investigationsMd')">+ Add Numbered Item</button>
+                  </div>
+                  <span class="constraint-hint">Auto-enforces strict 1. 2. 3. numbered list</span>
+                </div>
+                <div class="md-split">
+                  <textarea
+                    id="investigationsMd"
+                    class="md-textarea"
+                    placeholder="1. Complete Blood Count (CBC)&#10;2. Fasting &amp; Postprandial Blood Glucose"
+                    onkeydown="handleNumberedListKeydown(event, this)"
+                    oninput="enforceNumberedMarkdown(this, 'investigationsPreview')"
+                  ></textarea>
+                  <div class="md-preview">
+                    <span class="md-preview-label">Numbered List Preview</span>
+                    <div id="investigationsPreview"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Diet, Lifestyle & Non-Pharmacological Counselling: Paragraph -->
+            <div class="field-group col-12">
+              <label class="field-label" for="dietCounselling">
+                Diet, Lifestyle &amp; Non-Pharmacological Counselling
+                <span class="constraint-hint">Paragraph</span>
+              </label>
+              <textarea
+                id="dietCounselling"
+                class="input-control"
+                rows="3"
+                placeholder="Maintain adequate oral hydration (2.5–3 L/day), consume warm balanced meals, avoid cold/fried foods, and ensure 7–8 hours of restful sleep."
+              ></textarea>
+            </div>
+
+            <!-- Red-Flag Symptoms: Markdown with ONLY numbered list -->
+            <div class="field-group col-12">
+              <label class="field-label">
+                Red-Flag Symptoms (Seek Urgent Medical Attention if Present)
+                <span class="constraint-hint">Markdown • Numbered List Only (1., 2., 3...)</span>
+              </label>
+              <div class="md-wrapper">
+                <div class="md-toolbar">
+                  <div class="md-tools">
+                    <button type="button" class="md-btn" onclick="appendNumberedItem('redFlagsMd')">+ Add Numbered Item</button>
+                  </div>
+                  <span class="constraint-hint">Auto-enforces strict 1. 2. 3. numbered list</span>
+                </div>
+                <div class="md-split">
+                  <textarea
+                    id="redFlagsMd"
+                    class="md-textarea"
+                    placeholder="1. Persistent high-grade fever (&gt;102°F) not responding to antipyretics&#10;2. Shortness of breath, chest pain, or confusion"
+                    onkeydown="handleNumberedListKeydown(event, this)"
+                    oninput="enforceNumberedMarkdown(this, 'redFlagsPreview')"
+                  ></textarea>
+                  <div class="md-preview">
+                    <span class="md-preview-label">Numbered List Preview</span>
+                    <div id="redFlagsPreview"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Co-Morbid Conditions & Regular Medications -->
+        <div class="clinical-card">
+          <div class="section-header">
+            <div class="section-title">
+              <span>05. Co-Morbid Conditions &amp; Regular Medications</span>
+            </div>
+            <span class="section-badge">Chronic History</span>
+          </div>
+
+          <div class="form-grid">
+            <!-- Co-morbid Checkboxes from PDF -->
+            <div class="field-group col-12">
+              <label class="field-label">Co-morbid Conditions</label>
+              <div class="comorbid-grid" id="comorbidGrid"></div>
+            </div>
+
+            <!-- Other Conditions / Duration: Markdown with ONLY numbered list -->
+            <div class="field-group col-12">
+              <label class="field-label">
+                Other Conditions / Duration
+                <span class="constraint-hint">Markdown • Numbered List Only (1., 2., 3...)</span>
+              </label>
+              <div class="md-wrapper">
+                <div class="md-toolbar">
+                  <div class="md-tools">
+                    <button type="button" class="md-btn" onclick="appendNumberedItem('otherConditionsMd')">+ Add Numbered Item</button>
+                  </div>
+                  <span class="constraint-hint">Auto-enforces strict 1. 2. 3. numbered list</span>
+                </div>
+                <div class="md-split">
+                  <textarea
+                    id="otherConditionsMd"
+                    class="md-textarea"
+                    placeholder="1. Allergic Rhinitis — 4 years"
+                    onkeydown="handleNumberedListKeydown(event, this)"
+                    oninput="enforceNumberedMarkdown(this, 'otherConditionsPreview')"
+                  ></textarea>
+                  <div class="md-preview">
+                    <span class="md-preview-label">Numbered List Preview</span>
+                    <div id="otherConditionsPreview"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Regular / Ongoing Medications Chart -->
+            <div class="field-group col-12">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+                <label class="field-label">Regular / Ongoing Medications Chart</label>
+                <button type="button" class="btn btn-outline btn-sm" onclick="addRegularMedRow()">+ Add Row</button>
+              </div>
+              <div class="table-scroll-wrap">
+                <table class="med-table" id="regularMedTable">
+                  <thead>
+                    <tr>
+                      <th style="width: 52px;">S. No.</th>
+                      <th style="min-width: 190px;">Regular Medicine &amp; Strength</th>
+                      <th style="width: 130px;">Form</th>
+                      <th style="width: 150px;">Dose &amp; Freq.</th>
+                      <th style="width: 145px;">Relation to Food</th>
+                      <th style="width: 135px;">Since When</th>
+                      <th style="min-width: 165px;">Remarks</th>
+                    </tr>
+                  </thead>
+                  <tbody id="regularMedBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Next Follow-up Date: Calendar Popup -->
+            <div class="field-group col-4">
+              <label class="field-label" for="nextFollowUpDisplay">
+                Next Follow-up Date (or SOS)
+                <span class="constraint-hint">Calendar Pop-up</span>
+              </label>
+              <div class="calendar-icon-wrap">
+                <input
+                  type="text"
+                  id="nextFollowUpDisplay"
+                  class="input-control calendar-trigger"
+                  placeholder="Select Follow-up Date"
+                  readonly
+                  onclick="openCalendar('followup')"
+                />
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+              </div>
+            </div>
+
+            <div class="field-group col-8" style="justify-content: flex-end;">
+              <div style="font-size: 0.8rem; color: var(--text-secondary); background: var(--bg-surface-subtle); padding: 0.65rem 0.9rem; border-radius: var(--radius-sm); border: 1px solid var(--border-light);">
+                <strong>Patient Note:</strong> Please bring this prescription and previous reports on your next visit.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Doctor Footer & Print Button (No Action for Print Button as requested) -->
+        <div class="footer-action-bar">
+          <div>
+            <div style="font-weight: 800; font-size: 0.88rem; color: var(--primary);">Dr. Kalaiarasan Kalaichelvan, MBBS • TNMC Reg. No.: 196541</div>
+            <div class="legal-note">Valid for dispensing by a registered pharmacist. Not valid for medico-legal purposes unless separately certified.</div>
+          </div>
+
+          <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+            <button type="button" class="btn btn-teal" onclick="saveDoctorPrescription()">
+              Save Prescription
+            </button>
+            <!-- Print Button: Explicitly NO action for now -->
+            <button type="button" id="printPrescriptionBtn" class="btn btn-primary" onclick="void(0)">
+              🖨 Print Prescription
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- ========================================================================
+       5. ADMIN VIEW
+       ======================================================================== -->
+  <section id="view-admin" class="view-container">
+    <div class="main-stage">
+      <div class="clinic-letterhead" style="background: linear-gradient(135deg, #1e293b 0%, #0f4c81 100%);">
+        <div class="doc-identity">
+          <h2>CLINICAL PORTAL ADMINISTRATION</h2>
+          <div class="creds">Staff Directory • System Audit Logs • Database Inspector</div>
+          <div class="reg-badge">Clinic Node: Thirukkattuppalli-01</div>
+        </div>
+        <div class="clinic-meta">
+          <div><strong>System Status:</strong> Operational (v2.6)</div>
+          <div><strong>Database Mode:</strong> <span id="adminDbStatusBadge">READ-ONLY</span></div>
+        </div>
+      </div>
+
+      <!-- 1, 2, 3: Receptionist, Nurse & Doctor Account Lists -->
+      <div class="admin-grid">
+        <!-- Receptionist Accounts -->
+        <div class="clinical-card" style="margin-bottom: 0;">
+          <div class="section-header">
+            <div class="section-title" style="font-size: 0.92rem;">Receptionist Accounts</div>
+            <span class="section-badge" id="repCountBadge">0</span>
+          </div>
+          <div id="repAccountList" class="staff-list"></div>
+        </div>
+
+        <!-- Nurse Accounts -->
+        <div class="clinical-card" style="margin-bottom: 0;">
+          <div class="section-header">
+            <div class="section-title" style="font-size: 0.92rem;">Nurse Accounts</div>
+            <span class="section-badge" id="nurseCountBadge">0</span>
+          </div>
+          <div id="nurseAccountList" class="staff-list"></div>
+        </div>
+
+        <!-- Doctor Accounts -->
+        <div class="clinical-card" style="margin-bottom: 0;">
+          <div class="section-header">
+            <div class="section-title" style="font-size: 0.92rem;">Doctor Accounts</div>
+            <span class="section-badge" id="docCountBadge">0</span>
+          </div>
+          <div id="docAccountList" class="staff-list"></div>
+        </div>
+      </div>
+
+      <!-- 4: App Logs -->
+      <div class="clinical-card">
+        <div class="section-header">
+          <div class="section-title">Application &amp; Audit Logs</div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="addAppLog('INFO', 'Manual health check triggered by Admin')">+ Test Ping Log</button>
+        </div>
+        <div id="appLogsConsole" class="logs-console"></div>
+      </div>
+
+      <!-- 5: DB Read-Only View on Load + Edit Option -->
+      <div class="clinical-card">
+        <div class="section-header">
+          <div>
+            <div class="section-title">Clinical Database Records</div>
+            <span class="constraint-hint">Default state on load is strictly Read-Only. Toggle Edit Mode to modify records.</span>
+          </div>
+          <div style="display: flex; gap: 0.5rem;">
+            <button type="button" id="dbEditToggleBtn" class="btn btn-primary btn-sm" onclick="toggleDbEditMode()">
+              Enable Edit Option
+            </button>
+            <button type="button" id="dbSaveBtn" class="btn btn-teal btn-sm" style="display: none;" onclick="saveDbChanges()">
+              Save DB Changes
+            </button>
+            <button type="button" id="dbCancelBtn" class="btn btn-outline btn-sm" style="display: none;" onclick="cancelDbEdit()">
+              Cancel
+            </button>
+          </div>
+        </div>
+
+        <div class="table-scroll-wrap">
+          <table class="db-table" id="adminDbTable">
+            <thead>
+              <tr>
+                <th>Record ID</th>
+                <th>Patient Name</th>
+                <th>Phone</th>
+                <th>Visit</th>
+                <th>BP (mmHg)</th>
+                <th>Impression</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="adminDbBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       CUSTOM CALENDAR POPUP MODAL (FOR DOB & NEXT FOLLOW-UP DATE)
+       ======================================================================== -->
+  <div id="calendarBackdrop" class="modal-backdrop" onclick="closeCalendarOnBackdrop(event)">
+    <div class="calendar-modal" role="dialog" aria-modal="true" aria-label="Date Picker">
+      <div class="cal-header">
+        <button type="button" class="cal-nav-btn" onclick="changeCalMonth(-1)">‹</button>
+        <div class="cal-title-selects">
+          <select id="calMonthSelect" class="cal-select" onchange="jumpCalMonthYear()"></select>
+          <select id="calYearSelect" class="cal-select" onchange="jumpCalMonthYear()"></select>
+        </div>
+        <button type="button" class="cal-nav-btn" onclick="changeCalMonth(1)">›</button>
+      </div>
+
+      <div class="cal-weekdays">
+        <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+      </div>
+      <div id="calDaysGrid" class="cal-days"></div>
+
+      <div class="cal-footer">
+        <span id="calConstraintNote">Past dates only</span>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeCalendar()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       STAFF ACCOUNT DETAILS POP-UP MODAL (ADMIN VIEW)
+       ======================================================================== -->
+  <div id="staffModalBackdrop" class="modal-backdrop" onclick="closeStaffModalOnBackdrop(event)">
+    <div class="staff-modal-card" role="dialog" aria-modal="true">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <div>
+          <span id="modalStaffRoleBadge" class="section-badge">ROLE</span>
+          <h3 id="modalStaffName" style="margin-top: 0.4rem; color: var(--primary); font-size: 1.15rem;">Staff Name</h3>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeStaffModal()">✕</button>
+      </div>
+      <div id="modalStaffDetailsBody"></div>
+    </div>
+  </div>
+
+  <!-- TOAST FEEDBACK -->
+  <div id="toast" class="toast"></div>
+
+  <!-- ========================================================================
+       VANILLA JAVASCRIPT APPLICATION LOGIC
+       ======================================================================== -->
+  <script>
+    /* ========================================================================
+       1. APPLICATION STATE & MOCK CLINICAL DATABASE
+       ======================================================================== */
+    const todayObj = new Date();
+    todayObj.setHours(0, 0, 0, 0);
+
+    function formatDisplayDate(date) {
+      const dd = String(date.getDate()).padStart(2, '0');
+      const mm = String(date.getMonth() + 1).padStart(2, '0');
+      const yyyy = date.getFullYear();
+      return `${dd}-${mm}-${yyyy}`;
+    }
+
+    const appState = {
+      currentUser: null,
+      activeRole: null,
+      dbEditMode: false,
+      dbSnapshot: null,
+      calendarTarget: null, // 'dob' or 'followup'
+      calViewYear: todayObj.getFullYear(),
+      calViewMonth: todayObj.getMonth(),
+      selectedDob: null,
+      selectedFollowup: null,
+
+      staffAccounts: {
+        receptionists: [
+          {
+            id: 'REC-101',
+            name: 'Priya Dharshini',
+            role: 'Receptionist',
+            username: 'reception.priya',
+            phone: '+91 94431 22109',
+            email: 'priya.desk@kalai-clinic.in',
+            shift: 'Morning (08:30 AM – 01:30 PM)',
+            status: 'Active',
+            lastLogin: 'Today, 08:42 AM'
+          },
+          {
+            id: 'REC-102',
+            name: 'Karthikeyan R.',
+            role: 'Receptionist',
+            username: 'reception.karthik',
+            phone: '+91 98424 77612',
+            email: 'karthik.desk@kalai-clinic.in',
+            shift: 'Evening (04:45 PM – 09:15 PM)',
+            status: 'Active',
+            lastLogin: 'Yesterday, 04:50 PM'
+          }
+        ],
+        nurses: [
+          {
+            id: 'NUR-201',
+            name: 'Kavitha Sundaram, B.Sc (N)',
+            role: 'Senior Staff Nurse',
+            username: 'nurse.kavitha',
+            regNo: 'TNNMC-88412',
+            phone: '+91 97892 41098',
+            email: 'kavitha.nurse@kalai-clinic.in',
+            shift: 'Mon–Sat (09:00 AM – 01:00 PM)',
+            status: 'Active',
+            lastLogin: 'Today, 08:55 AM'
+          },
+          {
+            id: 'NUR-202',
+            name: 'Anitha M., GNM',
+            role: 'Clinical Nurse',
+            username: 'nurse.anitha',
+            regNo: 'TNNMC-91204',
+            phone: '+91 90035 66218',
+            email: 'anitha.nurse@kalai-clinic.in',
+            shift: 'Mon–Sat (05:00 PM – 09:00 PM)',
+            status: 'Active',
+            lastLogin: 'Yesterday, 05:02 PM'
+          }
+        ],
+        doctors: [
+          {
+            id: 'DOC-001',
+            name: 'Dr. Kalaiarasan Kalaichelvan',
+            role: 'Chief General Physician (MBBS)',
+            username: 'dr.kalaiarasan',
+            regNo: 'TNMC Reg. No.: 196541',
+            phone: '+91 86374 28429',
+            email: 'kalai.722024@gmail.com',
+            shift: 'Mon-Sat, 9:00 AM–1:00 PM & 5:00 PM–9:00 PM',
+            status: 'On Duty',
+            lastLogin: 'Today, 09:01 AM'
+          }
+        ]
+      },
+
+      logs: [
+        { time: '08:42:10', type: 'AUTH', msg: 'User reception.priya authenticated from Front Desk Terminal.' },
+        { time: '08:55:24', type: 'AUTH', msg: 'User nurse.kavitha authenticated at Triage Station.' },
+        { time: '09:01:05', type: 'CLINICAL', msg: 'Clinic session initialized for Dr. Kalaiarasan Kalaichelvan (TNMC: 196541).' },
+        { time: '09:14:33', type: 'DB', msg: 'Database mounted in strict READ-ONLY mode.' }
+      ],
+
+      databaseRecords: [
+        {
+          id: 'PT-2026-101',
+          name: 'R. Subramanian',
+          phone: '+91 94432 10982',
+          visit: 'Follow-up',
+          bp: '130/84',
+          impression: 'Essential Hypertension — Controlled',
+          status: 'Completed'
+        },
+        {
+          id: 'PT-2026-102',
+          name: 'M. Mahalakshmi',
+          phone: '+91 98430 55419',
+          visit: 'New',
+          bp: '118/76',
+          impression: 'Acute Viral Pharyngitis',
+          status: 'In Consultation'
+        }
+      ]
+    };
+
+    const COMORBID_OPTIONS = [
+      'None', 'DM', 'HTN', 'CAD/IHD',
+      'Dyslipidaemia', 'Hypothyroidism', 'BA/COPD', 'CKD',
+      'CLD', 'CVA/Stroke', 'Seizure Disorder', 'Osteoarthritis'
+    ];
+
+    /* ========================================================================
+       2. INITIALIZATION ON DOM LOAD
+       ======================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      // Pre-fill non-editable current date
+      document.getElementById('ptDate').value = formatDisplayDate(todayObj);
+
+      // Build Co-morbid checkboxes from PDF
+      renderComorbidCheckboxes();
+
+      // Populate initial 6 rows for Medication Chart & Regular Medications Chart (matching PDF)
+      for (let i = 0; i < 6; i++) {
+        addRxRow();
+        addRegularMedRow();
+      }
+
+      // Initialize Admin views
+      renderAdminStaffLists();
+      renderAppLogs();
+      renderAdminDbTable();
+
+      // Close smart dropdowns on outside click
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.combo-wrap')) {
+          document.querySelectorAll('.smart-dropdown.open').forEach(dd => dd.classList.remove('open'));
+        }
+      });
+    });
+
+    /* ========================================================================
+       3. LOGIN & ROLE NAVIGATION ROUTING
+       ======================================================================== */
+    function handleLogin(e) {
+      e.preventDefault();
+      const rawUser = document.getElementById('loginUsername').value.trim();
+      if (!rawUser) return;
+
+      const lower = rawUser.toLowerCase();
+      let targetView = 'receptionist';
+
+      if (lower.includes('admin')) {
+        targetView = 'admin';
+      } else if (lower.includes('doc') || lower.includes('kalai')) {
+        targetView = 'doctor';
+      } else if (lower.includes('nurse')) {
+        targetView = 'nurse';
+      } else {
+        targetView = 'receptionist';
+      }
+
+      appState.currentUser = rawUser;
+      addAppLog('AUTH', `Login successful for "${rawUser}" → routed to ${targetView.toUpperCase()} view.`);
+      switchView(targetView);
+    }
+
+    function quickLogin(username, roleView) {
+      appState.currentUser = username;
+      document.getElementById('loginUsername').value = username;
+      addAppLog('AUTH', `Quick-login as "${username}" → ${roleView.toUpperCase()} view.`);
+      switchView(roleView);
+    }
+
+    function logout() {
+      addAppLog('AUTH', `User "${appState.currentUser || 'staff'}" logged out.`);
+      appState.currentUser = null;
+      appState.activeRole = null;
+
+      document.getElementById('topbar').classList.add('hidden');
+      document.getElementById('clinical-workspace').classList.remove('active');
+      document.getElementById('view-admin').classList.remove('active');
+      document.getElementById('view-login').classList.add('active');
+      document.getElementById('loginUsername').value = '';
+    }
+
+    function switchView(role) {
+      appState.activeRole = role;
+      if (!appState.currentUser) {
+        appState.currentUser = `demo.${role}`;
+      }
+
+      // Show topbar & update active tab
+      const topbar = document.getElementById('topbar');
+      topbar.classList.remove('hidden');
+      document.getElementById('activeUserLabel').textContent = `${appState.currentUser} [${role.toUpperCase()}]`;
+
+      document.querySelectorAll('.role-tab').forEach(tab => {
+        tab.classList.toggle('active', tab.dataset.view === role);
+      });
+
+      // Hide login
+      document.getElementById('view-login').classList.remove('active');
+
+      const workspace = document.getElementById('clinical-workspace');
+      const adminView = document.getElementById('view-admin');
+
+      if (role === 'admin') {
+        workspace.classList.remove('active');
+        adminView.classList.remove('active');
+        void adminView.offsetWidth; // trigger reflow for smooth animation
+        adminView.classList.add('active');
+
+        // Ensure DB loads in strict read-only mode when entering Admin view
+        appState.dbEditMode = false;
+        syncDbEditButtons();
+        renderAdminDbTable();
+        renderAppLogs();
+        return;
+      }
+
+      // Clinical roles: receptionist, nurse, doctor
+      adminView.classList.remove('active');
+      workspace.classList.remove('active');
+      void workspace.offsetWidth;
+      workspace.classList.add('active');
+
+      const secPatient = document.getElementById('section-patient-details');
+      const secVitals = document.getElementById('section-vitals');
+      const secDoctor = document.getElementById('section-doctor');
+
+      const repActions = document.getElementById('receptionistActions');
+      const nurseActions = document.getElementById('nurseActions');
+
+      // Progressive role composition:
+      // Receptionist = Patient Details ONLY
+      // Nurse = Receptionist + Vitals & Clinical Summary
+      // Doctor = Nurse + Remaining Prescription Pad
+      secPatient.style.display = 'block';
+      secVitals.style.display = (role === 'nurse' || role === 'doctor') ? 'block' : 'none';
+      secDoctor.style.display = (role === 'doctor') ? 'block' : 'none';
+
+      repActions.style.display = (role === 'receptionist') ? 'flex' : 'none';
+      nurseActions.style.display = (role === 'nurse') ? 'flex' : 'none';
+    }
+
+    /* ========================================================================
+       4. RECEPTIONIST CONSTRAINTS & VALIDATIONS
+       ======================================================================== */
+    // Constraint 2.1: Patient Name allows ONLY alphabets (A-Z, a-z), spaces, and '.'
+    function enforceNameConstraint(inputEl) {
+      const original = inputEl.value;
+      const sanitized = original.replace(/[^A-Za-z.\s]/g, '');
+      const feedback = document.getElementById('ptNameFeedback');
+
+      if (original !== sanitized) {
+        inputEl.value = sanitized;
+        inputEl.classList.remove('animate-shake');
+        void inputEl.offsetWidth;
+        inputEl.classList.add('animate-shake');
+        feedback.classList.add('visible');
+        clearTimeout(inputEl._fbTimer);
+        inputEl._fbTimer = setTimeout(() => {
+          feedback.classList.remove('visible');
+          inputEl.classList.remove('animate-shake');
+        }, 1800);
+      }
+      syncPatientState();
+    }
+
+    function syncPatientState() {
+      // Keeps live record synced for forwarding
+    }
+
+    function saveReceptionistRecord() {
+      const name = document.getElementById('ptName').value.trim();
+      const id = document.getElementById('ptId').value.trim() || `PT-${Math.floor(1000 + Math.random() * 9000)}`;
+      const phone = document.getElementById('ptPhone').value.trim();
+
+      if (!name) {
+        showToast('Please enter Patient Name (alphabets & "." only).');
+        document.getElementById('ptName').focus();
+        return;
+      }
+
+      if (!document.getElementById('ptId').value.trim()) {
+        document.getElementById('ptId').value = id;
+      }
+
+      const visit = document.querySelector('input[name="visitType"]:checked')?.value || 'New';
+      upsertDatabaseRecord({
+        id,
+        name,
+        phone: phone || '—',
+        visit,
+        bp: 'Pending',
+        impression: 'Awaiting Triage',
+        status: 'Forwarded to Nurse'
+      });
+
+      addAppLog('CLINICAL', `Receptionist registered patient ${name} (${id}) and forwarded to Nurse.`);
+      showToast(`Saved ${name} (${id}) & forwarded to Nurse!`);
+      switchView('nurse');
+    }
+
+    /* ========================================================================
+       5. CUSTOM INTERACTIVE CALENDAR POPUP (AGE/DOB & NEXT FOLLOW-UP)
+       ======================================================================== */
+    const MONTH_NAMES = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+
+    function openCalendar(target) {
+      appState.calendarTarget = target;
+      const backdrop = document.getElementById('calendarBackdrop');
+      const note = document.getElementById('calConstraintNote');
+
+      if (target === 'dob') {
+        // Default to 25 years ago if nothing selected yet
+        const base = appState.selectedDob || new Date(todayObj.getFullYear() - 25, todayObj.getMonth(), 1);
+        appState.calViewYear = base.getFullYear();
+        appState.calViewMonth = base.getMonth();
+        note.textContent = 'Today & future dates disabled';
+      } else {
+        const base = appState.selectedFollowup || new Date(todayObj.getFullYear(), todayObj.getMonth(), todayObj.getDate() + 5);
+        appState.calViewYear = base.getFullYear();
+        appState.calViewMonth = base.getMonth();
+        note.textContent = 'Select follow-up date';
+      }
+
+      populateCalSelectors();
+      renderCalendarDays();
+      backdrop.classList.add('open');
+    }
+
+    function closeCalendar() {
+      document.getElementById('calendarBackdrop').classList.remove('open');
+    }
+
+    function closeCalendarOnBackdrop(e) {
+      if (e.target.id === 'calendarBackdrop') closeCalendar();
+    }
+
+    function populateCalSelectors() {
+      const mSel = document.getElementById('calMonthSelect');
+      const ySel = document.getElementById('calYearSelect');
+
+      mSel.innerHTML = MONTH_NAMES.map((m, idx) =>
+        `<option value="${idx}" ${idx === appState.calViewMonth ? 'selected' : ''}>${m}</option>`
+      ).join('');
+
+      const currentYear = todayObj.getFullYear();
+      const startYear = appState.calendarTarget === 'dob' ? currentYear - 115 : currentYear;
+      const endYear = appState.calendarTarget === 'dob' ? currentYear : currentYear + 5;
+
+      let yHtml = '';
+      for (let y = endYear; y >= startYear; y--) {
+        yHtml += `<option value="${y}" ${y === appState.calViewYear ? 'selected' : ''}>${y}</option>`;
+      }
+      ySel.innerHTML = yHtml;
+    }
+
+    function jumpCalMonthYear() {
+      appState.calViewMonth = parseInt(document.getElementById('calMonthSelect').value, 10);
+      appState.calViewYear = parseInt(document.getElementById('calYearSelect').value, 10);
+      renderCalendarDays();
+    }
+
+    function changeCalMonth(delta) {
+      appState.calViewMonth += delta;
+      if (appState.calViewMonth < 0) {
+        appState.calViewMonth = 11;
+        appState.calViewYear--;
+      } else if (appState.calViewMonth > 11) {
+        appState.calViewMonth = 0;
+        appState.calViewYear++;
+      }
+      populateCalSelectors();
+      renderCalendarDays();
+    }
+
+    function renderCalendarDays() {
+      const grid = document.getElementById('calDaysGrid');
+      grid.innerHTML = '';
+
+      const firstDayIdx = new Date(appState.calViewYear, appState.calViewMonth, 1).getDay();
+      const daysInMonth = new Date(appState.calViewYear, appState.calViewMonth + 1, 0).getDate();
+
+      for (let i = 0; i < firstDayIdx; i++) {
+        const blank = document.createElement('div');
+        grid.appendChild(blank);
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const cellDate = new Date(appState.calViewYear, appState.calViewMonth, d);
+        cellDate.setHours(0, 0, 0, 0);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cal-day';
+        btn.textContent = d;
+
+        // Constraint 2.2: For Age/DOB, NO future date or current date can be selected
+        if (appState.calendarTarget === 'dob') {
+          if (cellDate.getTime() >= todayObj.getTime()) {
+            btn.disabled = true;
+          }
+          if (appState.selectedDob && cellDate.getTime() === appState.selectedDob.getTime()) {
+            btn.classList.add('selected');
+          }
+        } else {
+          // For Next Follow-up Date, disable past dates before today
+          if (cellDate.getTime() < todayObj.getTime()) {
+            btn.disabled = true;
+          }
+          if (appState.selectedFollowup && cellDate.getTime() === appState.selectedFollowup.getTime()) {
+            btn.classList.add('selected');
+          }
+        }
+
+        btn.onclick = () => selectCalendarDate(cellDate);
+        grid.appendChild(btn);
+      }
+    }
+
+    function selectCalendarDate(dateObj) {
+      if (appState.calendarTarget === 'dob') {
+        appState.selectedDob = dateObj;
+        const ageText = computeAgeString(dateObj);
+        document.getElementById('ptDobDisplay').value = `${formatDisplayDate(dateObj)} (${ageText})`;
+        document.getElementById('ptAgeComputed').textContent = `Age: ${ageText}`;
+      } else {
+        appState.selectedFollowup = dateObj;
+        document.getElementById('nextFollowUpDisplay').value = formatDisplayDate(dateObj);
+      }
+      closeCalendar();
+    }
+
+    function computeAgeString(dob) {
+      let years = todayObj.getFullYear() - dob.getFullYear();
+      let months = todayObj.getMonth() - dob.getMonth();
+      if (todayObj.getDate() < dob.getDate()) {
+        months--;
+      }
+      if (months < 0) {
+        years--;
+        months += 12;
+      }
+      if (years <= 0) {
+        return `${Math.max(1, months)} mos`;
+      }
+      return `${years} yrs`;
+    }
+
+    /* ========================================================================
+       6. NURSE VITALS CONSTRAINTS & MARKDOWN EDITOR
+       ======================================================================== */
+    function enforceNumericBound(inputEl, maxVal, shakeContainerId = null) {
+      // Keep digits only, max 3 characters
+      let cleaned = inputEl.value.replace(/\D/g, '').slice(0, 3);
+      const targetBox = shakeContainerId ? document.getElementById(shakeContainerId) : inputEl;
+
+      if (cleaned !== '') {
+        const num = parseInt(cleaned, 10);
+        if (num > maxVal) {
+          // Block values exceeding upper limit
+          cleaned = cleaned.slice(0, -1);
+          targetBox.classList.remove('animate-shake');
+          void targetBox.offsetWidth;
+          targetBox.classList.add('animate-shake');
+          showToast(`Maximum allowed value is ${maxVal}`);
+          setTimeout(() => targetBox.classList.remove('animate-shake'), 400);
+        }
+      }
+      inputEl.value = cleaned;
+    }
+
+    function toggleNkda() {
+      const isNkda = document.getElementById('nkdaCheck').checked;
+      const specifyInput = document.getElementById('allergySpecify');
+      if (isNkda) {
+        specifyInput.value = '';
+        specifyInput.disabled = true;
+        specifyInput.placeholder = 'Disabled (NKDA selected)';
+      } else {
+        specifyInput.disabled = false;
+        specifyInput.placeholder = 'Enter drug allergy details if not NKDA...';
+      }
+    }
+
+    function insertMdSyntax(textareaId, snippet) {
+      const ta = document.getElementById(textareaId);
+      const start = ta.selectionStart;
+      const end = ta.selectionEnd;
+      const val = ta.value;
+      ta.value = val.substring(0, start) + snippet + val.substring(end);
+      ta.focus();
+      ta.selectionStart = ta.selectionEnd = start + snippet.length;
+      ta.dispatchEvent(new Event('input'));
+    }
+
+    function renderStandardMarkdown(textareaId, previewId) {
+      const raw = document.getElementById(textareaId).value;
+      const preview = document.getElementById(previewId);
+
+      if (!raw.trim()) {
+        preview.innerHTML = '<span style="color:#94a3b8;font-style:italic;">Nothing entered yet...</span>';
+        return;
+      }
+
+      const lines = raw.split('\n');
+      let html = '';
+      let inUl = false;
+      let inOl = false;
+
+      lines.forEach(line => {
+        let escaped = escapeHtml(line)
+          .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+          .replace(/\*(.+?)\*/g, '<em>$1</em>');
+
+        if (/^\s*[-*]\s+/.test(escaped)) {
+          if (inOl) { html += '</ol>'; inOl = false; }
+          if (!inUl) { html += '<ul>'; inUl = true; }
+          html += `<li>${escaped.replace(/^\s*[-*]\s+/, '')}</li>`;
+        } else if (/^\s*\d+\.\s+/.test(escaped)) {
+          if (inUl) { html += '</ul>'; inUl = false; }
+          if (!inOl) { html += '<ol>'; inOl = true; }
+          html += `<li>${escaped.replace(/^\s*\d+\.\s+/, '')}</li>`;
+        } else {
+          if (inUl) { html += '</ul>'; inUl = false; }
+          if (inOl) { html += '</ol>'; inOl = false; }
+          if (escaped.trim()) html += `<p style="margin-bottom:0.25rem;">${escaped}</p>`;
+        }
+      });
+
+      if (inUl) html += '</ul>';
+      if (inOl) html += '</ol>';
+      preview.innerHTML = html;
+    }
+
+    function saveNurseRecord() {
+      const name = document.getElementById('ptName').value.trim() || 'Walk-in Patient';
+      const id = document.getElementById('ptId').value.trim() || 'PT-2026-NEW';
+      const sys = document.getElementById('vitalBpSys').value || '120';
+      const dia = document.getElementById('vitalBpDia').value || '80';
+
+      upsertDatabaseRecord({
+        id,
+        name,
+        phone: document.getElementById('ptPhone').value.trim() || '—',
+        visit: document.querySelector('input[name="visitType"]:checked')?.value || 'New',
+        bp: `${sys}/${dia}`,
+        impression: 'Vitals Recorded — Ready for MD',
+        status: 'Forwarded to Doctor'
+      });
+
+      addAppLog('CLINICAL', `Nurse recorded vitals (BP ${sys}/${dia}) for ${name} (${id}) → forwarded to Doctor.`);
+      showToast('Vitals saved & forwarded to Doctor view!');
+      switchView('doctor');
+    }
+
+    /* ========================================================================
+       7. DOCTOR VIEW: SMART MEDICATION CHART & NUMBERED-LIST MARKDOWN
+       ======================================================================== */
+    function addRxRow() {
+      const tbody = document.getElementById('rxTableBody');
+      const rowNum = tbody.children.length + 1;
+      const tr = document.createElement('tr');
+
+      tr.innerHTML = `
+        <td class="sno-cell">${rowNum}</td>
+        <td>
+          <input type="text" class="tbl-input" placeholder="e.g., Tab. Paracetamol 650mg" />
+        </td>
+        <td>
+          <div class="combo-wrap">
+            <input
+              type="text"
+              class="tbl-input"
+              placeholder="Tablet / Syrup"
+              onfocus="openDropdown(this)"
+              oninput="filterFormDropdown(this)"
+            />
+            <div class="smart-dropdown">
+              <div class="smart-opt" onclick="pickComboOption(this, 'Tablet')">Tablet <small>Pre-defined</small></div>
+              <div class="smart-opt" onclick="pickComboOption(this, 'Syrup')">Syrup <small>Pre-defined</small></div>
+            </div>
+          </div>
+        </td>
+        <td>
+          <div class="combo-wrap">
+            <input
+              type="text"
+              class="tbl-input vital-mono"
+              placeholder="1-0-0-1 or q2h"
+              oninput="handleSmartDosageInput(this)"
+              onfocus="handleSmartDosageInput(this)"
+            />
+            <div class="smart-dropdown"></div>
+          </div>
+        </td>
+        <td>
+          <select class="tbl-input">
+            <option value="After Food">After Food</option>
+            <option value="Before Food">Before Food</option>
+            <option value="With Food">With Food</option>
+          </select>
+        </td>
+        <td>
+          <input type="text" class="tbl-input" placeholder="5 days" />
+        </td>
+        <td>
+          <textarea class="tbl-textarea" rows="1" placeholder="Special instructions..."></textarea>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    }
+
+    function addRegularMedRow() {
+      const tbody = document.getElementById('regularMedBody');
+      const rowNum = tbody.children.length + 1;
+      const tr = document.createElement('tr');
+
+      tr.innerHTML = `
+        <td class="sno-cell">${rowNum}</td>
+        <td>
+          <input type="text" class="tbl-input" placeholder="e.g., Amlodipine 5mg" />
+        </td>
+        <td>
+          <div class="combo-wrap">
+            <input
+              type="text"
+              class="tbl-input"
+              placeholder="Tablet / Syrup"
+              onfocus="openDropdown(this)"
+              oninput="filterFormDropdown(this)"
+            />
+            <div class="smart-dropdown">
+              <div class="smart-opt" onclick="pickComboOption(this, 'Tablet')">Tablet <small>Pre-defined</small></div>
+              <div class="smart-opt" onclick="pickComboOption(this, 'Syrup')">Syrup <small>Pre-defined</small></div>
+            </div>
+          </div>
+        </td>
+        <td>
+          <div class="combo-wrap">
+            <input
+              type="text"
+              class="tbl-input vital-mono"
+              placeholder="1-0-0-1 or q2h"
+              oninput="handleSmartDosageInput(this)"
+              onfocus="handleSmartDosageInput(this)"
+            />
+            <div class="smart-dropdown"></div>
+          </div>
+        </td>
+        <td>
+          <select class="tbl-input">
+            <option value="After Food">After Food</option>
+            <option value="Before Food">Before Food</option>
+            <option value="With Food">With Food</option>
+          </select>
+        </td>
+        <td>
+          <input type="text" class="tbl-input" placeholder="e.g., 2 years" />
+        </td>
+        <td>
+          <input type="text" class="tbl-input" placeholder="Single line remarks..." />
+        </td>
+      `;
+      tbody.appendChild(tr);
+    }
+
+    function openDropdown(inputEl) {
+      document.querySelectorAll('.smart-dropdown.open').forEach(dd => dd.classList.remove('open'));
+      const dd = inputEl.parentElement.querySelector('.smart-dropdown');
+      if (dd && dd.innerHTML.trim() !== '') {
+        dd.classList.add('open');
+      }
+    }
+
+    function filterFormDropdown(inputEl) {
+      const val = inputEl.value.toLowerCase();
+      const dd = inputEl.parentElement.querySelector('.smart-dropdown');
+      const opts = ['Tablet', 'Syrup'].filter(item => item.toLowerCase().includes(val));
+      if (opts.length === 0) {
+        dd.classList.remove('open');
+        return;
+      }
+      dd.innerHTML = opts.map(o =>
+        `<div class="smart-opt" onclick="pickComboOption(this, '${o}')">${o} <small>Pre-defined</small></div>`
+      ).join('');
+      dd.classList.add('open');
+    }
+
+    function pickComboOption(optEl, value) {
+      const wrap = optEl.closest('.combo-wrap');
+      const input = wrap.querySelector('input');
+      input.value = value;
+      wrap.querySelector('.smart-dropdown').classList.remove('open');
+    }
+
+    /**
+     * Constraint 4.1.6: Dosage & Freq.
+     * - Start letter either 'q' or '1' (also supports '0' slots)
+     * - If '1' is given: automatically formats/populates max 4 slots like 1-0-0-1 or 1-1-0-1
+     * - If 'q' is given: shows q2h (and hourly intervals) on dropdown
+     */
+    function handleSmartDosageInput(inputEl) {
+      const dd = inputEl.parentElement.querySelector('.smart-dropdown');
+      let raw = inputEl.value.trim();
+
+      if (!raw) {
+        dd.innerHTML = `
+          <div class="smart-opt" onclick="pickComboOption(this, '1-0-0-1')">1-0-0-1 <small>BD (4-slot)</small></div>
+          <div class="smart-opt" onclick="pickComboOption(this, '1-1-0-1')">1-1-0-1 <small>TDS (4-slot)</small></div>
+          <div class="smart-opt" onclick="pickComboOption(this, 'q2h')">q2h <small>Every 2 hrs</small></div>
+        `;
+        dd.classList.add('open');
+        return;
+      }
+
+      const firstChar = raw[0].toLowerCase();
+
+      // Enforce starting character rule: must start with '1' or 'q'
+      if (firstChar !== '1' && firstChar !== 'q') {
+        inputEl.value = '';
+        inputEl.classList.remove('animate-shake');
+        void inputEl.offsetWidth;
+        inputEl.classList.add('animate-shake');
+        showToast('Dosage must start with "1" (e.g., 1-0-0-1) or "q" (e.g., q2h)');
+        dd.classList.remove('open');
+        return;
+      }
+
+      if (firstChar === '1') {
+        // Extract up to 4 binary dose digits (1 or 0) and auto-format with hyphens
+        const digits = raw.replace(/[^01]/g, '').slice(0, 4).split('');
+        if (digits.length === 1) {
+          // Auto-populate default 1-0-0-1 pattern on initial '1' while allowing user to type further digits
+          inputEl.value = '1-0-0-1';
+          // Select the trailing '-0-0-1' so typing next digit seamlessly updates the 4-slot pattern
+          setTimeout(() => {
+            if (document.activeElement === inputEl) {
+              inputEl.setSelectionRange(1, 7);
+            }
+          }, 0);
+        } else {
+          inputEl.value = digits.join('-');
+        }
+
+        dd.innerHTML = `
+          <div class="smart-opt" onclick="pickComboOption(this, '1-0-0-1')">1-0-0-1 <small>Morning-Night</small></div>
+          <div class="smart-opt" onclick="pickComboOption(this, '1-1-0-1')">1-1-0-1 <small>Morn-Aft-Night</small></div>
+          <div class="smart-opt" onclick="pickComboOption(this, '1-0-1-0')">1-0-1-0 <small>Morn-Eve</small></div>
+          <div class="smart-opt" onclick="pickComboOption(this, '1-1-1-1')">1-1-1-1 <small>4x Daily</small></div>
+        `;
+        dd.classList.add('open');
+      } else if (firstChar === 'q') {
+        const qOptions = ['q2h', 'q4h', 'q6h', 'q8h', 'q12h'];
+        const filtered = qOptions.filter(opt => opt.startsWith(raw.toLowerCase()));
+        const list = filtered.length ? filtered : qOptions;
+
+        dd.innerHTML = list.map(opt =>
+          `<div class="smart-opt" onclick="pickComboOption(this, '${opt}')">${opt} <small>Interval</small></div>`
+        ).join('');
+        dd.classList.add('open');
+      }
+    }
+
+    /**
+     * Constraints 4.1.9, 4.1.11, 4.1.13:
+     * Markdown fields restricted ONLY to numbered lists (1., 2., 3...)
+     */
+    function handleNumberedListKeydown(e, textareaEl) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const lines = textareaEl.value.split('\n');
+        const nextNum = lines.filter(l => l.trim() !== '').length + 1;
+        const pos = textareaEl.selectionStart;
+        const prefix = textareaEl.value.length > 0 && !textareaEl.value.endsWith('\n') ? '\n' : '';
+        const insertion = `${prefix}${nextNum}. `;
+        textareaEl.value = textareaEl.value.slice(0, pos) + insertion + textareaEl.value.slice(pos);
+        textareaEl.selectionStart = textareaEl.selectionEnd = pos + insertion.length;
+        textareaEl.dispatchEvent(new Event('input'));
+      }
+    }
+
+    function appendNumberedItem(textareaId) {
+      const ta = document.getElementById(textareaId);
+      const nonEmpty = ta.value.split('\n').filter(l => l.trim() !== '');
+      const nextNum = nonEmpty.length + 1;
+      ta.value = nonEmpty.length === 0 ? `1. ` : `${ta.value.trimEnd()}\n${nextNum}. `;
+      ta.focus();
+      ta.dispatchEvent(new Event('input'));
+    }
+
+    function enforceNumberedMarkdown(textareaEl, previewId) {
+      const raw = textareaEl.value;
+      const preview = document.getElementById(previewId);
+
+      if (!raw.trim()) {
+        preview.innerHTML = '<span style="color:#94a3b8;font-style:italic;">Numbered items will render here...</span>';
+        return;
+      }
+
+      // Normalize every non-empty line to strict numbered list syntax (strip bullets/headings/etc.)
+      const lines = raw.split('\n');
+      let counter = 1;
+      const normalizedLines = lines.map(line => {
+        if (!line.trim()) return '';
+        const stripped = line.replace(/^\s*(?:[-*+#>]+|\d+[.)])\s*/, '');
+        const formatted = `${counter}. ${stripped}`;
+        counter++;
+        return formatted;
+      });
+
+      const normalizedText = normalizedLines.join('\n');
+      if (normalizedText !== raw) {
+        const cursor = textareaEl.selectionStart;
+        textareaEl.value = normalizedText;
+        textareaEl.setSelectionRange(cursor, cursor);
+      }
+
+      // Render strictly as an ordered list (<ol>)
+      const itemsHtml = normalizedLines
+        .filter(l => l.trim() !== '')
+        .map(l => `<li>${escapeHtml(l.replace(/^\d+\.\s*/, ''))}</li>`)
+        .join('');
+
+      preview.innerHTML = `<ol>${itemsHtml}</ol>`;
+    }
+
+    function renderComorbidCheckboxes() {
+      const grid = document.getElementById('comorbidGrid');
+      grid.innerHTML = COMORBID_OPTIONS.map(cond => `
+        <label class="comorbid-item" data-cond="${cond}">
+          <input type="checkbox" value="${cond}" onchange="handleComorbidChange(this)" />
+          <span>${cond}</span>
+        </label>
+      `).join('');
+    }
+
+    function handleComorbidChange(checkboxEl) {
+      const allBoxes = Array.from(document.querySelectorAll('#comorbidGrid input[type="checkbox"]'));
+      if (checkboxEl.value === 'None' && checkboxEl.checked) {
+        allBoxes.forEach(cb => {
+          if (cb.value !== 'None') cb.checked = false;
+        });
+      } else if (checkboxEl.value !== 'None' && checkboxEl.checked) {
+        const noneBox = allBoxes.find(cb => cb.value === 'None');
+        if (noneBox) noneBox.checked = false;
+      }
+
+      allBoxes.forEach(cb => {
+        cb.closest('.comorbid-item').classList.toggle('checked', cb.checked);
+      });
+    }
+
+    function saveDoctorPrescription() {
+      const name = document.getElementById('ptName').value.trim() || 'Walk-in Patient';
+      const id = document.getElementById('ptId').value.trim() || 'PT-2026-RX';
+      const impression = document.getElementById('docImpression').value.trim() || 'Clinical Consultation Completed';
+      const sys = document.getElementById('vitalBpSys').value || '120';
+      const dia = document.getElementById('vitalBpDia').value || '80';
+
+      upsertDatabaseRecord({
+        id,
+        name,
+        phone: document.getElementById('ptPhone').value.trim() || '—',
+        visit: document.querySelector('input[name="visitType"]:checked')?.value || 'New',
+        bp: `${sys}/${dia}`,
+        impression,
+        status: 'Rx Issued'
+      });
+
+      addAppLog('CLINICAL', `Dr. Kalaiarasan finalized prescription for ${name} (${id}) — Impression: "${impression}".`);
+      showToast('Prescription saved to clinical database!');
+    }
+
+    /* ========================================================================
+       8. ADMIN VIEW: STAFF POPUPS, LOGS & DB READ-ONLY / EDIT OPTION
+       ======================================================================== */
+    function renderAdminStaffLists() {
+      const renderGroup = (list, containerId, badgeId) => {
+        document.getElementById(badgeId).textContent = list.length;
+        const container = document.getElementById(containerId);
+        container.innerHTML = list.map((person, idx) => `
+          <div class="staff-item" onclick="openStaffModal('${person.id}')">
+            <div class="staff-item-info">
+              <strong>${escapeHtml(person.name)}</strong>
+              <span>${escapeHtml(person.id)} • ${escapeHtml(person.username)}</span>
+            </div>
+            <span class="status-dot" title="${person.status}"></span>
+          </div>
+        `).join('');
+      };
+
+      renderGroup(appState.staffAccounts.receptionists, 'repAccountList', 'repCountBadge');
+      renderGroup(appState.staffAccounts.nurses, 'nurseAccountList', 'nurseCountBadge');
+      renderGroup(appState.staffAccounts.doctors, 'docAccountList', 'docCountBadge');
+    }
+
+    function openStaffModal(staffId) {
+      const allStaff = [
+        ...appState.staffAccounts.receptionists,
+        ...appState.staffAccounts.nurses,
+        ...appState.staffAccounts.doctors
+      ];
+      const staff = allStaff.find(s => s.id === staffId);
+      if (!staff) return;
+
+      document.getElementById('modalStaffRoleBadge').textContent = staff.role;
+      document.getElementById('modalStaffName').textContent = staff.name;
+
+      const fields = [
+        ['Staff ID', staff.id],
+        ['Username', staff.username],
+        staff.regNo ? ['Registration', staff.regNo] : null,
+        ['Phone', staff.phone],
+        ['Email', staff.email],
+        ['Shift / Timings', staff.shift],
+        ['Account Status', staff.status],
+        ['Last Login', staff.lastLogin]
+      ].filter(Boolean);
+
+      document.getElementById('modalStaffDetailsBody').innerHTML = fields.map(([k, v]) => `
+        <div class="detail-row">
+          <span>${escapeHtml(k)}</span>
+          <span>${escapeHtml(v)}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('staffModalBackdrop').classList.add('open');
+      addAppLog('INFO', `Admin inspected account details for ${staff.name} (${staff.id}).`);
+    }
+
+    function closeStaffModal() {
+      document.getElementById('staffModalBackdrop').classList.remove('open');
+    }
+
+    function closeStaffModalOnBackdrop(e) {
+      if (e.target.id === 'staffModalBackdrop') closeStaffModal();
+    }
+
+    function addAppLog(type, msg) {
+      const now = new Date();
+      const time = now.toTimeString().split(' ')[0];
+      appState.logs.unshift({ time, type, msg });
+      renderAppLogs();
+    }
+
+    function renderAppLogs() {
+      const consoleEl = document.getElementById('appLogsConsole');
+      if (!consoleEl) return;
+      consoleEl.innerHTML = appState.logs.map(entry => `
+        <div class="log-entry">
+          <span class="log-time">[${entry.time}]</span>
+          <span class="log-tag ${entry.type}">${entry.type}</span>
+          <span>${escapeHtml(entry.msg)}</span>
+        </div>
+      `).join('');
+    }
+
+    function upsertDatabaseRecord(rec) {
+      const idx = appState.databaseRecords.findIndex(r => r.id === rec.id);
+      if (idx >= 0) {
+        appState.databaseRecords[idx] = rec;
+      } else {
+        appState.databaseRecords.unshift(rec);
+      }
+      renderAdminDbTable();
+    }
+
+    function renderAdminDbTable() {
+      const tbody = document.getElementById('adminDbBody');
+      if (!tbody) return;
+      const disabledAttr = appState.dbEditMode ? '' : 'disabled';
+
+      tbody.innerHTML = appState.databaseRecords.map((row, idx) => `
+        <tr data-row-idx="${idx}">
+          <td><input class="db-cell-input" data-field="id" value="${escapeHtml(row.id)}" ${disabledAttr} /></td>
+          <td><input class="db-cell-input" data-field="name" value="${escapeHtml(row.name)}" ${disabledAttr} /></td>
+          <td><input class="db-cell-input" data-field="phone" value="${escapeHtml(row.phone)}" ${disabledAttr} /></td>
+          <td><input class="db-cell-input" data-field="visit" value="${escapeHtml(row.visit)}" ${disabledAttr} /></td>
+          <td><input class="db-cell-input" data-field="bp" value="${escapeHtml(row.bp)}" ${disabledAttr} /></td>
+          <td><input class="db-cell-input" data-field="impression" value="${escapeHtml(row.impression)}" ${disabledAttr} /></td>
+          <td><input class="db-cell-input" data-field="status" value="${escapeHtml(row.status)}" ${disabledAttr} /></td>
+        </tr>
+      `).join('');
+    }
+
+    function toggleDbEditMode() {
+      appState.dbSnapshot = JSON.parse(JSON.stringify(appState.databaseRecords));
+      appState.dbEditMode = true;
+      syncDbEditButtons();
+      renderAdminDbTable();
+      addAppLog('DB', 'Admin enabled Database Edit Mode.');
+      showToast('Database Edit Mode enabled.');
+    }
+
+    function saveDbChanges() {
+      const rows = document.querySelectorAll('#adminDbBody tr');
+      rows.forEach((tr, idx) => {
+        const inputs = tr.querySelectorAll('.db-cell-input');
+        inputs.forEach(inp => {
+          appState.databaseRecords[idx][inp.dataset.field] = inp.value;
+        });
+      });
+
+      appState.dbEditMode = false;
+      appState.dbSnapshot = null;
+      syncDbEditButtons();
+      renderAdminDbTable();
+      addAppLog('DB', 'Admin committed manual edits to Clinical Database & returned to Read-Only mode.');
+      showToast('Database changes saved! Returned to Read-Only mode.');
+    }
+
+    function cancelDbEdit() {
+      if (appState.dbSnapshot) {
+        appState.databaseRecords = appState.dbSnapshot;
+      }
+      appState.dbEditMode = false;
+      syncDbEditButtons();
+      renderAdminDbTable();
+      addAppLog('DB', 'Admin cancelled Database Edit Mode (changes discarded).');
+    }
+
+    function syncDbEditButtons() {
+      const editBtn = document.getElementById('dbEditToggleBtn');
+      const saveBtn = document.getElementById('dbSaveBtn');
+      const cancelBtn = document.getElementById('dbCancelBtn');
+      const badge = document.getElementById('adminDbStatusBadge');
+
+      if (appState.dbEditMode) {
+        editBtn.style.display = 'none';
+        saveBtn.style.display = 'inline-flex';
+        cancelBtn.style.display = 'inline-flex';
+        badge.textContent = 'EDIT MODE UNLOCKED';
+        badge.style.color = '#fde047';
+      } else {
+        editBtn.style.display = 'inline-flex';
+        saveBtn.style.display = 'none';
+        cancelBtn.style.display = 'none';
+        badge.textContent = 'READ-ONLY';
+        badge.style.color = '#ffffff';
+      }
+    }
+
+    /* ========================================================================
+       9. UTILITIES
+       ======================================================================== */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2600);
+    }
+  </script>
+</body>
+</html>
