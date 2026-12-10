@@ -49,6 +49,53 @@
 
     html {
       scroll-behavior: smooth;
+      overflow-y: overlay;
+      scrollbar-gutter: stable;
+    }
+
+    /* ==========================================================================
+       MODERN CUSTOM OVERLAY SCROLLBARS (NO LAYOUT SHIFT)
+       ========================================================================== */
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.55) transparent;
+    }
+
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+      border-radius: 9999px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.52);
+      border-radius: 9999px;
+      border: 1.5px solid transparent;
+      background-clip: content-box;
+      transition: background 0.2s ease;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(13, 148, 136, 0.75);
+      border: 1px solid transparent;
+      background-clip: content-box;
+    }
+
+    .logs-console::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .logs-console::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.4);
+    }
+
+    .logs-console::-webkit-scrollbar-thumb:hover {
+      background: rgba(56, 189, 248, 0.75);
     }
 
     body {
@@ -58,9 +105,11 @@
                   var(--bg-app);
       color: var(--text-main);
       min-height: 100vh;
+      width: 100%;
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
+      overflow-y: overlay;
     }
 
     /* ==========================================================================
@@ -114,71 +163,48 @@
       display: block;
     }
 
+    #view-login {
+      animation: none;
+    }
+
     /* ==========================================================================
-       TOP NAVIGATION BAR (PERSISTENT ROLE SWITCHER & STATUS)
+       TOP NAVIGATION BAR (FRAMELESS FLOATING PILLS + LOGGED USER + LOGOUT)
        ========================================================================== */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 90;
-      background: var(--bg-glass);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid rgba(226, 232, 240, 0.85);
-      padding: 0.75rem 1.5rem;
+      background: transparent;
+      border-bottom: none;
+      padding: 0.9rem 1.75rem 0.35rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
       flex-wrap: wrap;
       transition: all 0.3s var(--ease-fluid);
+      pointer-events: none;
     }
 
     .topbar.hidden {
       display: none;
     }
 
-    .brand-pill {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-    }
-
-    .brand-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
-      background: linear-gradient(135deg, var(--primary), var(--primary-light));
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 1.15rem;
-      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.28);
-    }
-
-    .brand-meta h4 {
-      font-size: 0.92rem;
-      font-weight: 700;
-      color: var(--primary);
-      letter-spacing: -0.01em;
-    }
-
-    .brand-meta span {
-      font-size: 0.74rem;
-      color: var(--text-muted);
-      display: block;
+    .topbar > * {
+      pointer-events: auto;
     }
 
     .role-switcher {
       display: flex;
       align-items: center;
       gap: 0.4rem;
-      background: var(--bg-surface-subtle);
-      padding: 0.3rem;
+      background: var(--bg-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 0.32rem;
       border-radius: var(--radius-pill);
       border: 1px solid var(--border-light);
+      box-shadow: var(--shadow-sm);
       flex-wrap: wrap;
     }
 
@@ -211,7 +237,15 @@
     .user-actions {
       display: flex;
       align-items: center;
-      gap: 0.75rem;
+      gap: 0.65rem;
+      margin-left: auto;
+      background: var(--bg-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 0.3rem 0.45rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-light);
+      box-shadow: var(--shadow-sm);
     }
 
     .active-user-badge {
@@ -247,10 +281,18 @@
       transform: scale(0.97);
     }
 
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      pointer-events: none;
+      box-shadow: none;
+      transform: none;
+    }
+
     .btn-primary {
       background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
-      color: #fff;
-      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.24);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
     }
 
     .btn-primary:hover {
@@ -308,14 +350,14 @@
 
     .login-card {
       width: 100%;
-      max-width: 460px;
+      max-width: 580px;
       background: var(--bg-glass);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
       border: 1px solid rgba(255, 255, 255, 0.9);
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-lg);
-      padding: 2.25rem;
+      padding: 2.75rem 3rem;
       position: relative;
       overflow: hidden;
     }
@@ -420,6 +462,13 @@
       max-width: 1140px;
       margin: 1.75rem auto 4rem;
       padding: 0 1.25rem;
+    }
+
+    .main-stage.admin-full-width {
+      max-width: 100%;
+      width: 100%;
+      margin: 1.25rem 0 3.5rem;
+      padding: 0 1.75rem;
     }
 
     .clinic-letterhead {
@@ -544,22 +593,24 @@
       display: grid;
       grid-template-columns: repeat(12, 1fr);
       gap: 1.15rem;
+      align-items: start;
     }
 
     .col-12 { grid-column: span 12; }
     .col-8  { grid-column: span 8; }
     .col-6  { grid-column: span 6; }
+    .col-5  { grid-column: span 5; }
     .col-4  { grid-column: span 4; }
     .col-3  { grid-column: span 3; }
     .col-2  { grid-column: span 2; }
 
     @media (max-width: 860px) {
-      .col-6, .col-4, .col-3, .col-8 { grid-column: span 6; }
+      .col-6, .col-5, .col-4, .col-3, .col-8 { grid-column: span 6; }
       .col-2 { grid-column: span 4; }
     }
 
     @media (max-width: 560px) {
-      .col-6, .col-4, .col-3, .col-8, .col-2 { grid-column: span 12; }
+      .col-6, .col-5, .col-4, .col-3, .col-8, .col-2 { grid-column: span 12; }
     }
 
     .field-group {
@@ -577,6 +628,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 0.4rem;
+      min-height: 22px;
     }
 
     .constraint-hint {
@@ -588,7 +640,8 @@
 
     .input-control {
       width: 100%;
-      padding: 0.65rem 0.85rem;
+      height: 42px;
+      padding: 0.55rem 0.85rem;
       font-family: var(--font-sans);
       font-size: 0.9rem;
       color: var(--text-main);
@@ -597,6 +650,11 @@
       border-radius: var(--radius-sm);
       transition: all 0.2s var(--ease-fluid);
       outline: none;
+    }
+
+    textarea.input-control {
+      height: auto;
+      min-height: 82px;
     }
 
     .input-control:focus {
@@ -638,21 +696,22 @@
       font-size: 0.74rem;
       color: var(--danger);
       min-height: 1rem;
-      opacity: 0;
-      transform: translateY(-3px);
+      display: none;
+      margin-top: 0.1rem;
       transition: all 0.2s ease;
     }
 
     .validation-feedback.visible {
-      opacity: 1;
-      transform: translateY(0);
+      display: block;
     }
 
     /* Radio & Checkbox Pills */
     .radio-pill-group {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       gap: 0.55rem;
+      min-height: 42px;
     }
 
     .radio-pill {
@@ -669,8 +728,10 @@
     .radio-pill span {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 0.4rem;
-      padding: 0.52rem 0.95rem;
+      height: 42px;
+      padding: 0 1.05rem;
       font-size: 0.85rem;
       font-weight: 600;
       border-radius: var(--radius-sm);
@@ -687,15 +748,354 @@
       box-shadow: 0 2px 6px rgba(2, 132, 199, 0.14);
     }
 
+    .radio-pill input:disabled + span {
+      opacity: 0.55;
+      cursor: not-allowed;
+      background: #f1f5f9;
+      border-style: dashed;
+    }
+
+    .radio-pill input:checked:disabled + span {
+      opacity: 0.85;
+      background: var(--primary-soft);
+      border-color: var(--primary-light);
+      color: var(--primary);
+    }
+
+    /* Receptionist Top Mode Segmented Pill */
+    .rep-mode-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    .rep-mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: var(--bg-surface);
+      padding: 0.35rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-light);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .rep-mode-btn {
+      border: none;
+      background: transparent;
+      padding: 0.48rem 1.25rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.24s var(--ease-fluid);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .rep-mode-btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .rep-mode-btn:hover {
+      color: var(--primary);
+      background: var(--bg-surface-subtle);
+    }
+
+    .rep-mode-btn.active {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.28);
+    }
+
+    .sample-id-chips {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      margin-top: 0.3rem;
+    }
+
+    .sample-chip {
+      border: 1px solid var(--border-light);
+      background: var(--bg-surface-subtle);
+      color: var(--primary);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .sample-chip:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary-light);
+    }
+
+    /* Receptionist Search Results & View-Only Card Lock States */
+    .search-result-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.85rem 1.05rem;
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface-subtle);
+      cursor: pointer;
+      transition: all 0.2s var(--ease-fluid);
+    }
+
+    .search-result-card:hover {
+      background: #ffffff;
+      border-color: var(--primary-light);
+      box-shadow: var(--shadow-sm);
+      transform: translateY(-1px);
+    }
+
+    .card-readonly-lock .md-toolbar,
+    .card-readonly-lock .card-edit-only-action {
+      display: none !important;
+    }
+
+    .card-readonly-lock .md-textarea {
+      background: #f8fafc;
+      color: var(--text-secondary);
+      cursor: not-allowed;
+    }
+
+    .primary-doc-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.28rem;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 0.16rem 0.52rem;
+      border-radius: var(--radius-pill);
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fcd34d;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .pending-approval-pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 0.16rem 0.52rem;
+      border-radius: var(--radius-pill);
+      background: var(--warning-soft);
+      color: var(--warning);
+      border: 1px solid #fde68a;
+    }
+
+    .auth-mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.35rem;
+      background: var(--bg-surface-subtle);
+      padding: 0.3rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-light);
+      margin-bottom: 1.25rem;
+    }
+
+    .auth-mode-tab {
+      border: none;
+      background: transparent;
+      padding: 0.45rem 0.8rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s var(--ease-fluid);
+    }
+
+    .auth-mode-tab.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(15, 76, 129, 0.22);
+    }
+
+    .md-wrapper:focus-within {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3.5px rgba(2, 132, 199, 0.12);
+    }
+
+    .md-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      padding: 0.55rem 0.85rem;
+      background: var(--bg-surface-subtle);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .md-tools {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .md-btn {
+      border: 1px solid var(--border-light);
+      background: #ffffff;
+      color: var(--primary);
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.32rem 0.7rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.18s var(--ease-fluid);
+    }
+
+    .md-btn:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary-light);
+    }
+
+    .md-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 118px;
+    }
+
+    @media (max-width: 760px) {
+      .md-split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .md-textarea {
+      width: 100%;
+      min-height: 118px;
+      padding: 0.8rem 0.95rem;
+      border: none;
+      border-right: 1px solid var(--border-light);
+      outline: none;
+      resize: vertical;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      line-height: 1.6;
+      color: var(--text-main);
+      background: #ffffff;
+    }
+
+    @media (max-width: 760px) {
+      .md-textarea {
+        border-right: none;
+        border-bottom: 1px solid var(--border-light);
+      }
+    }
+
+    .md-preview {
+      padding: 0.8rem 1rem;
+      background: #fafcff;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      color: var(--text-main);
+      overflow-y: auto;
+    }
+
+    .md-preview-label {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 0.45rem;
+    }
+
+    .md-preview ol {
+      padding-left: 1.35rem;
+      margin: 0;
+    }
+
+    .md-preview li {
+      margin-bottom: 0.25rem;
+      color: var(--text-main);
+    }
+
+    .empty-table-row td {
+      text-align: center;
+      padding: 1.35rem 1rem;
+      color: var(--text-muted);
+      font-size: 0.83rem;
+      font-style: italic;
+      background: #fafcff;
+    }
+
+    /* Uniform 3-Column Vitals Grid */
+    .vitals-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.15rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (max-width: 820px) {
+      .vitals-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .vitals-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .vital-unit-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .vital-unit-wrap .input-control {
+      height: 42px;
+      padding-right: 3.1rem;
+    }
+
+    .vital-unit-tag {
+      position: absolute;
+      right: 0.75rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      background: var(--bg-surface-subtle);
+      padding: 0.14rem 0.42rem;
+      border-radius: 5px;
+      pointer-events: none;
+    }
+
     /* BP Dual Input Box */
     .bp-dual-box {
       display: flex;
       align-items: center;
       gap: 0.45rem;
+      height: 42px;
       background: var(--bg-surface);
       border: 1.5px solid var(--border-light);
       border-radius: var(--radius-sm);
-      padding: 0.25rem 0.6rem;
+      padding: 0.2rem 0.6rem;
       transition: all 0.2s var(--ease-fluid);
     }
 
@@ -706,13 +1106,14 @@
 
     .bp-dual-box input {
       width: 100%;
+      height: 100%;
       border: none;
       outline: none;
       text-align: center;
       font-family: var(--font-mono);
       font-size: 0.95rem;
       font-weight: 700;
-      padding: 0.38rem 0.2rem;
+      padding: 0.2rem;
       background: transparent;
       color: var(--text-main);
     }
@@ -728,16 +1129,112 @@
       font-weight: 700;
     }
 
-    /* Allergy Box */
+    /* Small-Screen Viewport Blocker Overlay for Doctor & Admin */
+    .viewport-blocker {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #ffffff;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .viewport-blocker.active {
+      display: flex;
+    }
+
+    .viewport-blocker-box {
+      max-width: 400px;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: var(--radius-lg);
+      padding: 2rem 1.75rem;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .viewport-blocker-box h3 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #f8fafc;
+      margin-bottom: 0.5rem;
+    }
+
+    .viewport-blocker-box p {
+      font-size: 0.86rem;
+      color: #cbd5e1;
+      margin-bottom: 1.25rem;
+    }
+
+    /* Crisp 3-Column Vitals Grid */
+    .vitals-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.15rem;
+      margin-bottom: 1.15rem;
+    }
+
+    @media (max-width: 860px) {
+      .vitals-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 540px) {
+      .vitals-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .vitals-grid .field-label {
+      min-height: 22px;
+    }
+
+    .vital-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .vital-input-wrap .input-control {
+      padding-right: 3.4rem;
+    }
+
+    .vital-unit-tag {
+      position: absolute;
+      right: 0.65rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      background: var(--bg-surface-subtle);
+      padding: 0.15rem 0.42rem;
+      border-radius: 5px;
+      border: 1px solid var(--border-light);
+      pointer-events: none;
+    }
+
+    /* Single-line Known Drug Allergies Box */
     .allergy-row {
       display: flex;
       align-items: center;
-      gap: 1rem;
-      flex-wrap: wrap;
+      gap: 0.85rem;
+      flex-wrap: nowrap;
       background: var(--bg-surface-subtle);
-      padding: 0.85rem 1rem;
+      padding: 0.65rem 1rem;
       border-radius: var(--radius-md);
       border: 1px solid var(--border-light);
+    }
+
+    @media (max-width: 720px) {
+      .allergy-row {
+        flex-wrap: wrap;
+      }
     }
 
     .nkda-check {
@@ -745,10 +1242,11 @@
       align-items: center;
       gap: 0.5rem;
       font-weight: 700;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       color: var(--primary);
       cursor: pointer;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .nkda-check input {
@@ -758,107 +1256,20 @@
       cursor: pointer;
     }
 
-    /* ==========================================================================
-       MARKDOWN EDITOR & NUMBERED-LIST ONLY MARKDOWN FIELDS
-       ========================================================================== */
-    .md-wrapper {
-      border: 1.5px solid var(--border-light);
-      border-radius: var(--radius-md);
-      overflow: hidden;
-      background: var(--bg-surface);
-      transition: border-color 0.2s ease;
-    }
-
-    .md-wrapper:focus-within {
-      border-color: var(--border-focus);
-      box-shadow: 0 0 0 3.5px rgba(2, 132, 199, 0.12);
-    }
-
-    .md-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-      padding: 0.45rem 0.75rem;
-      background: var(--bg-surface-subtle);
-      border-bottom: 1px solid var(--border-light);
-      flex-wrap: wrap;
-    }
-
-    .md-tools {
-      display: flex;
-      align-items: center;
-      gap: 0.3rem;
-    }
-
-    .md-btn {
-      border: 1px solid var(--border-light);
-      background: #fff;
-      color: var(--text-secondary);
-      border-radius: 6px;
-      padding: 0.24rem 0.55rem;
-      font-size: 0.75rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
-
-    .md-btn:hover {
-      border-color: var(--primary-light);
-      color: var(--primary);
-      background: var(--primary-soft);
-    }
-
-    .md-split {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-    }
-
-    @media (max-width: 720px) {
-      .md-split {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .md-textarea {
-      width: 100%;
-      min-height: 108px;
-      border: none;
-      outline: none;
+    .login-viewport-warning {
+      display: none;
+      margin-top: 0.95rem;
       padding: 0.75rem 0.9rem;
-      font-family: var(--font-mono);
-      font-size: 0.84rem;
-      line-height: 1.55;
-      resize: vertical;
-      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      background: var(--danger-soft);
+      border: 1px solid #fecaca;
+      color: var(--danger);
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-align: center;
     }
 
-    .md-preview {
-      padding: 0.75rem 0.95rem;
-      background: #fafcff;
-      border-left: 1px solid var(--border-light);
-      font-size: 0.86rem;
-      color: var(--text-secondary);
-      overflow-y: auto;
-      min-height: 108px;
-    }
-
-    .md-preview ul, .md-preview ol {
-      padding-left: 1.35rem;
-      margin: 0.25rem 0;
-    }
-
-    .md-preview li {
-      margin-bottom: 0.2rem;
-    }
-
-    .md-preview-label {
-      font-size: 0.68rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-muted);
-      font-weight: 700;
-      margin-bottom: 0.35rem;
+    .login-viewport-warning.visible {
       display: block;
     }
 
@@ -1193,6 +1604,9 @@
       display: flex;
       flex-direction: column;
       gap: 0.6rem;
+      max-height: 280px;
+      overflow-y: auto;
+      padding-right: 0.35rem;
     }
 
     .staff-item {
@@ -1396,32 +1810,36 @@
 <body>
 
   <!-- ========================================================================
-       PERSISTENT TOP NAVIGATION BAR (ROLE SWITCHER + LOGOUT)
+       SMALL VIEWPORT BLOCKER OVERLAY (DOCTOR & ADMIN ON < 768PX)
+       ======================================================================== -->
+  <div id="viewportBlocker" class="viewport-blocker" role="alertdialog" aria-modal="true">
+    <div class="viewport-blocker-box">
+      <div style="font-size: 2.2rem; margin-bottom: 0.65rem;">🖥️</div>
+      <h3>View is blocked in small view modes</h3>
+      <p>Doctor and Admin workspaces require a tablet, iPad, laptop, or desktop display (&ge; 768px width). Expand your screen to continue.</p>
+      <button type="button" class="btn btn-outline btn-sm" onclick="logout()">Return to Login</button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       PERSISTENT TOP NAVIGATION BAR (FRAMELESS FLOATING PILLS + USER + LOGOUT)
        ======================================================================== -->
   <header id="topbar" class="topbar hidden">
-    <div class="brand-pill">
-      <div class="brand-icon">Rx</div>
-      <div class="brand-meta">
-        <h4>Dr. Kalaiarasan Clinical Portal</h4>
-        <span>Thirukkattuppalli • TNMC Reg. No.: 196541</span>
-      </div>
-    </div>
-
     <nav class="role-switcher" aria-label="Role Views">
-      <button class="role-tab" data-view="receptionist" onclick="switchView('receptionist')">Receptionist</button>
-      <button class="role-tab" data-view="nurse" onclick="switchView('nurse')">Nurse</button>
-      <button class="role-tab" data-view="doctor" onclick="switchView('doctor')">Doctor</button>
-      <button class="role-tab" data-view="admin" onclick="switchView('admin')">Admin</button>
+      <button class="role-tab" data-view="receptionist" onclick="handleRolePillClick('receptionist')">Receptionist</button>
+      <button class="role-tab" data-view="nurse" onclick="handleRolePillClick('nurse')">Nurse</button>
+      <button class="role-tab" data-view="doctor" onclick="handleRolePillClick('doctor')">Doctor</button>
+      <button class="role-tab" data-view="admin" onclick="handleRolePillClick('admin')">Admin</button>
     </nav>
 
     <div class="user-actions">
-      <span id="activeUserLabel" class="active-user-badge">user: guest</span>
-      <button class="btn btn-outline btn-sm" onclick="logout()">Logout</button>
+      <span id="activeUserLabel" class="active-user-badge">guest</span>
+      <button class="btn btn-outline btn-sm" style="border-radius: var(--radius-pill);" onclick="logout()">Logout</button>
     </div>
   </header>
 
   <!-- ========================================================================
-       1. LOGIN PAGE VIEW
+       1. LOGIN & STAFF REGISTRATION PAGE VIEW
        ======================================================================== -->
   <section id="view-login" class="view-container active">
     <div class="login-wrapper">
@@ -1432,47 +1850,104 @@
           <p>Dr. Kalaiarasan Kalaichelvan, MBBS • General Physician</p>
         </div>
 
-        <form id="loginForm" onsubmit="handleLogin(event)">
-          <div class="field-group" style="margin-bottom: 1.15rem;">
-            <label class="field-label" for="loginUsername">
-              Username
-              <span class="constraint-hint">reception | nurse | doctor | admin</span>
-            </label>
-            <input
-              type="text"
-              id="loginUsername"
-              class="input-control"
-              placeholder="Enter username (e.g., doctor, nurse, reception, admin)"
-              autocomplete="off"
-              required
-            />
-          </div>
+        <!-- Sign In vs Staff Registration Switcher -->
+        <div class="auth-mode-tabs" role="tablist">
+          <button type="button" id="authTabSignIn" class="auth-mode-tab active" onclick="setAuthPanel('signin')">Sign In</button>
+          <button type="button" id="authTabRegister" class="auth-mode-tab" onclick="setAuthPanel('register')">Staff Registration</button>
+        </div>
 
-          <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.78rem;">
-            Login to Portal →
-          </button>
-        </form>
+        <!-- SIGN IN PANEL -->
+        <div id="authPanelSignIn">
+          <form id="loginForm" onsubmit="handleLogin(event)">
+            <div class="field-group" style="margin-bottom: 1.15rem;">
+              <label class="field-label" for="loginUsername">
+                Username or Staff ID
+                <span class="constraint-hint">e.g., REC-2026-0101 | NUR-2026-0101 | DOC-2026-0101</span>
+              </label>
+              <input
+                type="text"
+                id="loginUsername"
+                class="input-control"
+                placeholder="Enter username or Staff ID (e.g., DOC-2026-0101)"
+                autocomplete="off"
+                required
+              />
+            </div>
 
-        <div class="quick-roles">
-          <div class="quick-roles-label">Instant Role Access (Mockup Switcher)</div>
-          <div class="quick-role-grid">
-            <button type="button" class="quick-role-btn" onclick="quickLogin('reception.priya', 'receptionist')">
-              <strong>Receptionist View</strong>
-              <span>Patient Details Only</span>
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.78rem;">
+              Login to Portal →
             </button>
-            <button type="button" class="quick-role-btn" onclick="quickLogin('nurse.kavitha', 'nurse')">
-              <strong>Nurse View</strong>
-              <span>Details + Vitals & C/O</span>
-            </button>
-            <button type="button" class="quick-role-btn" onclick="quickLogin('dr.kalaiarasan', 'doctor')">
-              <strong>Doctor View</strong>
-              <span>Full Prescription Pad</span>
-            </button>
-            <button type="button" class="quick-role-btn" onclick="quickLogin('admin.root', 'admin')">
-              <strong>Admin View</strong>
-              <span>Staff, Logs & DB Edit</span>
-            </button>
+
+            <div id="loginViewportWarning" class="login-viewport-warning"></div>
+          </form>
+
+          <div class="quick-roles">
+            <div class="quick-roles-label">Instant Role Access (Mockup Switcher)</div>
+            <div class="quick-role-grid">
+              <button type="button" class="quick-role-btn" onclick="quickLogin('REC-2026-0101', 'receptionist')">
+                <strong>Receptionist View</strong>
+                <span>Priya Dharshini REC-2026-0101</span>
+              </button>
+              <button type="button" class="quick-role-btn" onclick="quickLogin('NUR-2026-0101', 'nurse')">
+                <strong>Nurse View</strong>
+                <span>Priya Dharshini NUR-2026-0101</span>
+              </button>
+              <button type="button" class="quick-role-btn" onclick="quickLogin('DOC-2026-0101', 'doctor')">
+                <strong>Doctor View</strong>
+                <span>Kalaiarasan DOC-2026-0101</span>
+              </button>
+              <button type="button" class="quick-role-btn" onclick="quickLogin('admin.root', 'admin')">
+                <strong>Admin View</strong>
+                <span>Approvals, Primary MD &amp; DB</span>
+              </button>
+            </div>
           </div>
+        </div>
+
+        <!-- STAFF REGISTRATION PANEL -->
+        <div id="authPanelRegister" style="display: none;">
+          <form id="registerForm" onsubmit="handleStaffRegistration(event)">
+            <div class="field-group" style="margin-bottom: 0.85rem;">
+              <label class="field-label" for="regRole">Register As</label>
+              <select id="regRole" class="input-control" onchange="toggleRegQualificationField()">
+                <option value="receptionist">Receptionist (REC-2026-XXXX)</option>
+                <option value="nurse">Nurse (NUR-2026-XXXX)</option>
+                <option value="doctor">Doctor (DOC-2026-XXXX)</option>
+              </select>
+            </div>
+
+            <div class="field-group" style="margin-bottom: 0.85rem;">
+              <label class="field-label" for="regFullName">Full Name</label>
+              <input type="text" id="regFullName" class="input-control" placeholder="e.g., Ananya Krishnan" required />
+            </div>
+
+            <div class="field-group" style="margin-bottom: 0.85rem;">
+              <label class="field-label" for="regUsername">Preferred Username</label>
+              <input type="text" id="regUsername" class="input-control" placeholder="e.g., ananya.k" required />
+            </div>
+
+            <div class="field-group" style="margin-bottom: 0.85rem;">
+              <label class="field-label" for="regPhone">Mobile Number (10-digit Indian)</label>
+              <input
+                type="tel"
+                id="regPhone"
+                class="input-control vital-mono"
+                maxlength="10"
+                placeholder="9876543210"
+                oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)"
+                required
+              />
+            </div>
+
+            <div class="field-group" id="regQualificationGroup" style="margin-bottom: 1rem; display: none;">
+              <label class="field-label" for="regQualification">Qualification / Council Reg. No.</label>
+              <input type="text" id="regQualification" class="input-control" placeholder="e.g., MBBS / TNMC Reg. No." />
+            </div>
+
+            <button type="submit" class="btn btn-teal" style="width: 100%; padding: 0.78rem;">
+              Submit Registration for Approval →
+            </button>
+          </form>
         </div>
       </div>
     </div>
@@ -1484,17 +1959,115 @@
   <main id="clinical-workspace" class="view-container">
     <div class="main-stage">
 
-      <!-- CLINIC HEADER FROM PDF REFERENCE -->
-      <div class="clinic-letterhead">
+      <!-- CLINIC HEADER FROM PDF REFERENCE (VISIBLE ON DOCTOR VIEW ONLY) -->
+      <div id="doctorLetterhead" class="clinic-letterhead" style="display: none;">
         <div class="doc-identity">
-          <h2>DR. KALAIARASAN KALAICHELVAN</h2>
-          <div class="creds">MBBS | General Physician</div>
-          <div class="reg-badge">TNMC Reg. No.: 196541</div>
+          <h2 id="docLetterheadName">DR. KALAIARASAN KALAICHELVAN</h2>
+          <div class="creds" id="docLetterheadCreds">MBBS | General Physician</div>
+          <div class="reg-badge" id="docLetterheadReg">TNMC Reg. No.: 196541</div>
         </div>
         <div class="clinic-meta">
           <div><strong>Place:</strong> Thirukkattuppalli</div>
-          <div><strong>Contact:</strong> +91 86374 28429 | kalai.722024@gmail.com</div>
-          <div><strong>Timings:</strong> Mon-Sat, 9:00 AM–1:00 PM &amp; 5:00 PM–9:00 PM</div>
+          <div id="docLetterheadContact"><strong>Contact:</strong> +91 86374 28429 | kalai.722024@gmail.com</div>
+          <div id="docLetterheadTimings"><strong>Timings:</strong> Mon-Sat, 9:00 AM–1:00 PM &amp; 5:00 PM–9:00 PM</div>
+        </div>
+      </div>
+
+      <!-- ====================================================================
+           RECEPTIONIST TOP MODE PILL (NEW VS FOLLOW-UP VS SEARCH)
+           ==================================================================== -->
+      <div id="receptionistModeBar" class="rep-mode-bar" style="display: none;">
+        <div class="rep-mode-pill" role="tablist" aria-label="Registration Mode">
+          <button type="button" id="repPillNew" class="rep-mode-btn active" onclick="setReceptionistMode('New')">
+            ✦ New
+          </button>
+          <button type="button" id="repPillFollowup" class="rep-mode-btn" onclick="setReceptionistMode('Follow-up')">
+            ↻ Follow-up
+          </button>
+          <button type="button" id="repPillSearch" class="rep-mode-btn" onclick="setReceptionistMode('Search')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7.5"></circle>
+              <line x1="20.5" y1="20.5" x2="16.2" y2="16.2"></line>
+            </svg>
+            Search
+          </button>
+        </div>
+        <span id="repModeHint" class="constraint-hint">New Registration Mode: Auto-generating Patient ID</span>
+      </div>
+
+      <!-- ====================================================================
+           RECEPTIONIST MULTI-CRITERIA PATIENT SEARCH CARD
+           ==================================================================== -->
+      <div id="receptionistSearchCard" class="clinical-card" style="display: none;">
+        <div class="section-header">
+          <div class="section-title">
+            <span>Patient Directory Search</span>
+          </div>
+          <span class="section-badge">Click Any Match → Move to Follow-up</span>
+        </div>
+
+        <div class="form-grid" style="margin-bottom: 1.15rem; align-items: end;">
+          <div class="field-group col-4">
+            <label class="field-label" for="repSearchField">Search By</label>
+            <select id="repSearchField" class="input-control" onchange="runReceptionistSearch()">
+              <option value="all">All Fields (Contains)</option>
+              <option value="id">Patient ID</option>
+              <option value="name">Patient Name</option>
+              <option value="phone">Mobile Number</option>
+            </select>
+          </div>
+
+          <div class="field-group col-8">
+            <label class="field-label" for="repSearchQuery">
+              Search Query
+              <span class="constraint-hint">Matches substring across Patient ID, Name, or Mobile</span>
+            </label>
+            <input
+              type="text"
+              id="repSearchQuery"
+              class="input-control"
+              placeholder="Type Patient ID, Name, or Mobile Number..."
+              oninput="runReceptionistSearch()"
+            />
+          </div>
+        </div>
+
+        <div id="repSearchResultsList" style="display: flex; flex-direction: column; gap: 0.6rem;"></div>
+      </div>
+
+      <!-- ====================================================================
+           NURSE TRIAGE PATIENT ID LOOKUP GATE (NURSE VIEW INITIAL STEP)
+           ==================================================================== -->
+      <div id="nurseLookupCard" class="clinical-card" style="display: none;">
+        <div class="section-header">
+          <div class="section-title">
+            <span>Nursing Triage — Patient Lookup</span>
+          </div>
+          <span class="section-badge" style="background: var(--accent-teal-soft); color: #0f766e;">Step 1 of 2</span>
+        </div>
+
+        <div class="form-grid">
+          <div class="field-group col-8">
+            <label class="field-label" for="nurseLookupId">
+              Enter Registered Patient ID
+              <span class="constraint-hint">Required to load patient vitals chart</span>
+            </label>
+            <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+              <input
+                type="text"
+                id="nurseLookupId"
+                class="input-control vital-mono"
+                style="flex: 1; min-width: 210px;"
+                maxlength="13"
+                placeholder="e.g., PAT-2026-0101"
+                oninput="formatPatientIdWithHyphens(this)"
+                onkeydown="if(event.key==='Enter'){ event.preventDefault(); loadPatientForNurse(); }"
+              />
+              <button type="button" class="btn btn-teal" onclick="loadPatientForNurse()">
+                Load Patient Record →
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1506,12 +2079,49 @@
           <div class="section-title">
             <span>01. Patient Details</span>
           </div>
-          <span class="section-badge">Receptionist Desk</span>
+          <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <button type="button" id="editBtn-patient" class="btn btn-outline btn-sm" style="display: none;" onclick="toggleClinicalCardEdit('patient')">
+              ✎ Edit
+            </button>
+            <button type="button" id="nurseSwitchPatientBtn" class="btn btn-outline btn-sm" style="display: none;" onclick="resetNurseLookup()">
+              ↺ Change Patient ID
+            </button>
+            <span class="section-badge" id="patientDetailsBadge">Receptionist Desk</span>
+          </div>
         </div>
 
         <div class="form-grid">
-          <!-- Patient Name: Alphabets & period (.) only -->
-          <div class="field-group col-6">
+          <!-- SWAPPED: Patient ID First (Left) -->
+          <div class="field-group col-4">
+            <label class="field-label" for="ptId">
+              Patient ID
+              <span class="constraint-hint" id="ptIdConstraintHint">Auto-Preview (Locked)</span>
+            </label>
+            <div style="display: flex; gap: 0.45rem; align-items: center;">
+              <input
+                type="text"
+                id="ptId"
+                class="input-control vital-mono"
+                maxlength="13"
+                placeholder="PAT-2026-0104"
+                disabled
+                oninput="handlePatientIdInput(this)"
+                onkeydown="if(event.key==='Enter'){ event.preventDefault(); lookupFollowupPatient(); }"
+              />
+              <button
+                type="button"
+                id="ptIdLookupBtn"
+                class="btn btn-primary btn-sm"
+                style="display: none; height: 42px; white-space: nowrap;"
+                onclick="lookupFollowupPatient()"
+              >
+                Fetch
+              </button>
+            </div>
+          </div>
+
+          <!-- SWAPPED: Patient Name Second (Middle) -->
+          <div class="field-group col-5">
             <label class="field-label" for="ptName">
               Patient Name
               <span class="constraint-hint">Alphabets &amp; "." only</span>
@@ -1526,7 +2136,7 @@
             <span id="ptNameFeedback" class="validation-feedback">Only letters (A–Z) and periods (.) are permitted.</span>
           </div>
 
-          <!-- Date: Non-editable, pre-filled current date -->
+          <!-- Date: Non-editable, pre-filled current date (Right) -->
           <div class="field-group col-3">
             <label class="field-label" for="ptDate">
               Date
@@ -1541,52 +2151,61 @@
           </div>
 
           <!-- Visit Type: Radio buttons -->
-          <div class="field-group col-3">
-            <label class="field-label">Visit Type</label>
+          <div class="field-group col-4">
+            <label class="field-label">
+              Visit Type
+              <span class="constraint-hint" id="visitTypeHint">Locked to New</span>
+            </label>
             <div class="radio-pill-group">
               <label class="radio-pill">
-                <input type="radio" name="visitType" value="New" checked onchange="syncPatientState()" />
+                <input type="radio" id="visitRadioNew" name="visitType" value="New" checked />
                 <span>New</span>
               </label>
               <label class="radio-pill">
-                <input type="radio" name="visitType" value="Follow-up" onchange="syncPatientState()" />
+                <input type="radio" id="visitRadioFollowup" name="visitType" value="Follow-up" disabled />
                 <span>Follow-up</span>
               </label>
             </div>
           </div>
 
-          <!-- Patient ID (Individual field) -->
-          <div class="field-group col-3">
-            <label class="field-label" for="ptId">
-              Patient ID
-              <span class="constraint-hint">Individual Field</span>
-            </label>
-            <input
-              type="text"
-              id="ptId"
-              class="input-control vital-mono"
-              placeholder="PT-2026-001"
-              oninput="syncPatientState()"
-            />
-          </div>
-
-          <!-- Phone (Individual field - not merged) -->
-          <div class="field-group col-3">
+          <!-- Primary Indian Mobile Number (Individual field, 10 digits starting 6-9) -->
+          <div class="field-group col-4">
             <label class="field-label" for="ptPhone">
-              Phone Number
-              <span class="constraint-hint">Individual Field</span>
+              Mobile Number
+              <span class="constraint-hint">10-digit Indian (6–9)</span>
             </label>
             <input
               type="tel"
               id="ptPhone"
               class="input-control vital-mono"
-              placeholder="+91 98765 43210"
-              oninput="syncPatientState()"
+              inputmode="numeric"
+              maxlength="10"
+              placeholder="9876543210"
+              oninput="enforceIndianMobile(this, 'ptPhoneFeedback', false)"
             />
+            <span id="ptPhoneFeedback" class="validation-feedback">Enter valid 10-digit Indian mobile (starts with 6–9).</span>
+          </div>
+
+          <!-- Alternative Contact (Optional Indian Mobile Number) -->
+          <div class="field-group col-4">
+            <label class="field-label" for="ptAltPhone">
+              Alternative Contact
+              <span class="constraint-hint">Optional • 10-digit (6–9)</span>
+            </label>
+            <input
+              type="tel"
+              id="ptAltPhone"
+              class="input-control vital-mono"
+              inputmode="numeric"
+              maxlength="10"
+              placeholder="Optional mobile number"
+              oninput="enforceIndianMobile(this, 'ptAltPhoneFeedback', true)"
+            />
+            <span id="ptAltPhoneFeedback" class="validation-feedback">If provided, must be 10 digits starting with 6–9.</span>
           </div>
 
           <!-- Age / DOB: Calendar pop-up only (no manual input, no today/future dates) -->
-          <div class="field-group col-3">
+          <div class="field-group col-6">
             <label class="field-label" for="ptDobDisplay">
               Date of Birth / Age
               <span class="constraint-hint">Past dates only</span>
@@ -1598,7 +2217,7 @@
                 class="input-control calendar-trigger"
                 placeholder="Select DOB via Calendar"
                 readonly
-                onclick="openCalendar('dob')"
+                onclick="handleDobCalendarClick()"
               />
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
@@ -1611,40 +2230,39 @@
           </div>
 
           <!-- Gender: Radio buttons -->
-          <div class="field-group col-3">
+          <div class="field-group col-6">
             <label class="field-label">Sex / Gender</label>
             <div class="radio-pill-group">
               <label class="radio-pill">
-                <input type="radio" name="ptGender" value="M" onchange="syncPatientState()" />
+                <input type="radio" name="ptGender" value="M" />
                 <span>M</span>
               </label>
               <label class="radio-pill">
-                <input type="radio" name="ptGender" value="F" checked onchange="syncPatientState()" />
+                <input type="radio" name="ptGender" value="F" checked />
                 <span>F</span>
               </label>
               <label class="radio-pill">
-                <input type="radio" name="ptGender" value="Other" onchange="syncPatientState()" />
+                <input type="radio" name="ptGender" value="Other" />
                 <span>Other</span>
               </label>
             </div>
           </div>
 
-          <!-- Address -->
+          <!-- Expanded Address Field (Full Width) -->
           <div class="field-group col-12">
             <label class="field-label" for="ptAddress">Address</label>
             <input
               type="text"
               id="ptAddress"
               class="input-control"
-              placeholder="Door No., Street, Village/Town, Thirukkattuppalli..."
-              oninput="syncPatientState()"
+              placeholder="Door No., Street, Landmark, Village / Town, District, PIN Code..."
             />
           </div>
         </div>
 
         <!-- Receptionist Action Bar -->
         <div id="receptionistActions" class="footer-action-bar" style="margin-top: 1.25rem;">
-          <span class="legal-note">Receptionist Queue: Verify patient demographics before forwarding to Nursing station.</span>
+          <span class="legal-note">Receptionist Desk: Verify demographics before forwarding to Nursing Triage.</span>
           <button type="button" class="btn btn-primary" onclick="saveReceptionistRecord()">
             Save &amp; Forward to Nurse →
           </button>
@@ -1659,15 +2277,21 @@
           <div class="section-title">
             <span>02. Vitals &amp; Clinical Summary</span>
           </div>
-          <span class="section-badge" style="background: var(--accent-teal-soft); color: #0f766e;">Nursing Assessment</span>
+          <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <button type="button" id="editBtn-vitals" class="btn btn-outline btn-sm" style="display: none;" onclick="toggleClinicalCardEdit('vitals')">
+              ✎ Edit
+            </button>
+            <span class="section-badge" style="background: var(--accent-teal-soft); color: #0f766e;">Nursing Assessment</span>
+          </div>
         </div>
 
-        <div class="form-grid">
-          <!-- BP: number(3) <=300 / number(3) <=300 -->
-          <div class="field-group col-4">
+        <!-- 6 Vital Signs (Uniform 3-Column Grid) -->
+        <div class="vitals-grid">
+          <!-- BP: number(3) <= 300 / number(3) <= 300 -->
+          <div class="field-group">
             <label class="field-label">
               BP (mmHg)
-              <span class="constraint-hint">max 300 / max 300</span>
+              <span class="constraint-hint">300&gt; / 300&gt;</span>
             </label>
             <div class="bp-dual-box" id="bpBox">
               <input
@@ -1690,101 +2314,118 @@
             </div>
           </div>
 
-          <!-- Pulse: 3 digit <= 199 -->
-          <div class="field-group col-2">
+          <!-- Pulse: 3 digit input <= 199 -->
+          <div class="field-group">
             <label class="field-label" for="vitalPulse">
-              Pulse (/min)
-              <span class="constraint-hint">&le; 199</span>
+              Pulse
+              <span class="constraint-hint">199&gt;</span>
             </label>
-            <input
-              type="text"
-              id="vitalPulse"
-              class="input-control vital-mono"
-              inputmode="numeric"
-              maxlength="3"
-              placeholder="78"
-              oninput="enforceNumericBound(this, 199)"
-            />
+            <div class="vital-input-wrap">
+              <input
+                type="text"
+                id="vitalPulse"
+                class="input-control vital-mono"
+                inputmode="numeric"
+                maxlength="3"
+                placeholder="76"
+                oninput="enforceNumericBound(this, 199)"
+              />
+              <span class="vital-unit-tag">/min</span>
+            </div>
           </div>
 
-          <!-- SpO2: 3 digit <= 100 -->
-          <div class="field-group col-2">
+          <!-- SpO2: 3 digit input <= 100 -->
+          <div class="field-group">
             <label class="field-label" for="vitalSpo2">
-              SpO2 (%)
-              <span class="constraint-hint">&le; 100</span>
+              SpO2
+              <span class="constraint-hint">100&gt;</span>
             </label>
-            <input
-              type="text"
-              id="vitalSpo2"
-              class="input-control vital-mono"
-              inputmode="numeric"
-              maxlength="3"
-              placeholder="98"
-              oninput="enforceNumericBound(this, 100)"
-            />
+            <div class="vital-input-wrap">
+              <input
+                type="text"
+                id="vitalSpo2"
+                class="input-control vital-mono"
+                inputmode="numeric"
+                maxlength="3"
+                placeholder="99"
+                oninput="enforceNumericBound(this, 100)"
+              />
+              <span class="vital-unit-tag">%</span>
+            </div>
           </div>
 
-          <!-- Temp: 3 digit <= 110 -->
-          <div class="field-group col-2">
+          <!-- Temp: 3 digit input <= 110 -->
+          <div class="field-group">
             <label class="field-label" for="vitalTemp">
-              Temp (°F)
-              <span class="constraint-hint">&le; 110</span>
+              Temperature
+              <span class="constraint-hint">110&gt;</span>
             </label>
-            <input
-              type="text"
-              id="vitalTemp"
-              class="input-control vital-mono"
-              inputmode="numeric"
-              maxlength="3"
-              placeholder="98"
-              oninput="enforceNumericBound(this, 110)"
-            />
+            <div class="vital-input-wrap">
+              <input
+                type="text"
+                id="vitalTemp"
+                class="input-control vital-mono"
+                inputmode="numeric"
+                maxlength="3"
+                placeholder="98"
+                oninput="enforceNumericBound(this, 110)"
+              />
+              <span class="vital-unit-tag">°F</span>
+            </div>
           </div>
 
-          <!-- Weight: 3 digit <= 200 -->
-          <div class="field-group col-2">
+          <!-- Weight: 3 digit input <= 200 -->
+          <div class="field-group">
             <label class="field-label" for="vitalWeight">
-              Weight (kg)
-              <span class="constraint-hint">&le; 200</span>
+              Weight
+              <span class="constraint-hint">200&gt;</span>
             </label>
-            <input
-              type="text"
-              id="vitalWeight"
-              class="input-control vital-mono"
-              inputmode="numeric"
-              maxlength="3"
-              placeholder="64"
-              oninput="enforceNumericBound(this, 200)"
-            />
+            <div class="vital-input-wrap">
+              <input
+                type="text"
+                id="vitalWeight"
+                class="input-control vital-mono"
+                inputmode="numeric"
+                maxlength="3"
+                placeholder="65"
+                oninput="enforceNumericBound(this, 200)"
+              />
+              <span class="vital-unit-tag">kg</span>
+            </div>
           </div>
 
-          <!-- Height: 3 digit <= 220 -->
-          <div class="field-group col-3">
+          <!-- Height: 3 digit input <= 220 -->
+          <div class="field-group">
             <label class="field-label" for="vitalHeight">
-              Height (cm)
-              <span class="constraint-hint">&le; 220</span>
+              Height
+              <span class="constraint-hint">220&gt;</span>
             </label>
-            <input
-              type="text"
-              id="vitalHeight"
-              class="input-control vital-mono"
-              inputmode="numeric"
-              maxlength="3"
-              placeholder="168"
-              oninput="enforceNumericBound(this, 220)"
-            />
+            <div class="vital-input-wrap">
+              <input
+                type="text"
+                id="vitalHeight"
+                class="input-control vital-mono"
+                inputmode="numeric"
+                maxlength="3"
+                placeholder="168"
+                oninput="enforceNumericBound(this, 220)"
+              />
+              <span class="vital-unit-tag">cm</span>
+            </div>
           </div>
+        </div>
 
-          <!-- Known Drug Allergies: NKDA checkbox + Specify -->
-          <div class="field-group col-9">
-            <label class="field-label">Known Drug Allergies</label>
+        <div class="form-grid">
+          <!-- Known Drug Allergies: Single line same as PDF -->
+          <div class="field-group col-12">
             <div class="allergy-row">
+              <span style="font-size: 0.84rem; font-weight: 800; color: var(--text-secondary); white-space: nowrap;">Known Drug Allergies:</span>
               <label class="nkda-check">
                 <input type="checkbox" id="nkdaCheck" onchange="toggleNkda()" />
                 <span>NKDA (No Known Drug Allergies)</span>
               </label>
-              <div style="flex: 1; min-width: 200px; display: flex; align-items: center; gap: 0.5rem;">
-                <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-secondary);">Specify:</span>
+              <div style="flex: 1; min-width: 220px; display: flex; align-items: center; gap: 0.5rem;">
+                <span style="font-size: 0.84rem; font-weight: 700; color: var(--text-secondary); white-space: nowrap;">Specify:</span>
                 <input
                   type="text"
                   id="allergySpecify"
@@ -1796,31 +2437,30 @@
             </div>
           </div>
 
-          <!-- Chief Complaints (C/O): Markdown field -->
+          <!-- Chief Complaints (C/O): Markdown with ONLY numbered list -->
           <div class="field-group col-12">
             <label class="field-label">
               Chief Complaints (C/O)
-              <span class="constraint-hint">Markdown Supported</span>
+              <span class="constraint-hint">Markdown • Numbered List Only (1., 2., 3...)</span>
             </label>
             <div class="md-wrapper">
               <div class="md-toolbar">
                 <div class="md-tools">
-                  <button type="button" class="md-btn" onclick="insertMdSyntax('chiefComplaints', '**bold**')">B</button>
-                  <button type="button" class="md-btn" onclick="insertMdSyntax('chiefComplaints', '*italic*')">I</button>
-                  <button type="button" class="md-btn" onclick="insertMdSyntax('chiefComplaints', '\n- ')">• Bullet</button>
-                  <button type="button" class="md-btn" onclick="insertMdSyntax('chiefComplaints', '\n1. ')">1. List</button>
+                  <button type="button" class="md-btn" onclick="appendNumberedItem('chiefComplaints')">+ Add Numbered Item</button>
                 </div>
-                <span class="constraint-hint">Live Markdown Preview →</span>
+                <span class="constraint-hint">Press Enter for next item • Backspace deletes cleanly</span>
               </div>
               <div class="md-split">
                 <textarea
                   id="chiefComplaints"
                   class="md-textarea"
-                  placeholder="- Fever with chills x 3 days&#10;- Dry cough & throat pain"
-                  oninput="renderStandardMarkdown('chiefComplaints', 'chiefComplaintsPreview')"
+                  placeholder="1. Fever with chills x 3 days&#10;2. Dry cough &amp; throat discomfort"
+                  onfocus="initNumberedListOnFocus(this)"
+                  onkeydown="handleNumberedListKeydown(event, this, 'chiefComplaintsPreview')"
+                  oninput="renderNumberedMarkdownPreview(this, 'chiefComplaintsPreview')"
                 ></textarea>
                 <div class="md-preview">
-                  <span class="md-preview-label">Formatted Preview</span>
+                  <span class="md-preview-label">Numbered List Preview</span>
                   <div id="chiefComplaintsPreview"></div>
                 </div>
               </div>
@@ -1828,10 +2468,10 @@
           </div>
         </div>
 
-        <!-- Nurse Action Bar -->
+        <!-- Nurse Action Bar (Disabled while Patient Details or Vitals card is in Edit Mode) -->
         <div id="nurseActions" class="footer-action-bar" style="margin-top: 1.25rem;">
-          <span class="legal-note">Nursing Station: Ensure all vitals are within validated physiological limits.</span>
-          <button type="button" class="btn btn-teal" onclick="saveNurseRecord()">
+          <span class="legal-note" id="nurseActionHint">Nursing Station: Ensure all vitals are within validated physiological limits.</span>
+          <button type="button" id="nurseSaveForwardBtn" class="btn btn-teal" onclick="saveNurseRecord()">
             Save Vitals &amp; Forward to Doctor →
           </button>
         </div>
@@ -1842,41 +2482,45 @@
            ==================================================================== -->
       <div id="section-doctor" style="display: none;">
 
-        <!-- Clinical Examination & Impression -->
-        <div class="clinical-card">
+        <!-- 03. Clinical Examination, Diagnosis & Medication Chart (Combined Card) -->
+        <div id="card-doc-exam" class="clinical-card">
           <div class="section-header">
             <div class="section-title">
-              <span>03. Clinical Examination &amp; Diagnosis</span>
+              <span>03. Clinical Examination, Diagnosis &amp; Medication Chart</span>
             </div>
-            <span class="section-badge">Physician Notes</span>
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <button type="button" id="editBtn-exam" class="btn btn-outline btn-sm" style="display: none;" onclick="toggleClinicalCardEdit('exam')">
+                ✎ Edit
+              </button>
+              <span class="section-badge">Physician Notes &amp; Rx</span>
+            </div>
           </div>
 
-          <div class="form-grid">
-            <!-- Brief History & Examination Findings (O/E): Markdown -->
+          <div class="form-grid" style="margin-bottom: 1.35rem;">
+            <!-- Brief History & Examination Findings (O/E): Numbered List Markdown -->
             <div class="field-group col-12">
               <label class="field-label">
                 Brief History &amp; Examination Findings (O/E)
-                <span class="constraint-hint">Markdown Supported</span>
+                <span class="constraint-hint">Markdown • Numbered List Only (1., 2., 3...)</span>
               </label>
               <div class="md-wrapper">
                 <div class="md-toolbar">
                   <div class="md-tools">
-                    <button type="button" class="md-btn" onclick="insertMdSyntax('briefHistory', '**bold**')">B</button>
-                    <button type="button" class="md-btn" onclick="insertMdSyntax('briefHistory', '*italic*')">I</button>
-                    <button type="button" class="md-btn" onclick="insertMdSyntax('briefHistory', '\n- ')">• Bullet</button>
-                    <button type="button" class="md-btn" onclick="insertMdSyntax('briefHistory', '\n1. ')">1. List</button>
+                    <button type="button" class="md-btn" onclick="appendNumberedItem('briefHistory')">+ Add Numbered Item</button>
                   </div>
-                  <span class="constraint-hint">Live Markdown Preview →</span>
+                  <span class="constraint-hint">Press Enter for next item • Backspace deletes cleanly</span>
                 </div>
                 <div class="md-split">
                   <textarea
                     id="briefHistory"
                     class="md-textarea"
-                    placeholder="**CVS:** S1 S2 normal, no murmurs&#10;**RS:** Bilateral air entry equal, clear"
-                    oninput="renderStandardMarkdown('briefHistory', 'briefHistoryPreview')"
+                    placeholder="1. Throat congested, tonsils mildly enlarged&#10;2. Chest clear, normal vesicular breath sounds"
+                    onfocus="initNumberedListOnFocus(this)"
+                    onkeydown="handleNumberedListKeydown(event, this, 'briefHistoryPreview')"
+                    oninput="renderNumberedMarkdownPreview(this, 'briefHistoryPreview')"
                   ></textarea>
                   <div class="md-preview">
-                    <span class="md-preview-label">Formatted Preview</span>
+                    <span class="md-preview-label">Numbered List Preview</span>
                     <div id="briefHistoryPreview"></div>
                   </div>
                 </div>
@@ -1887,7 +2531,7 @@
             <div class="field-group col-12">
               <label class="field-label" for="docImpression">
                 Impression
-                <span class="constraint-hint">Single-line text</span>
+                <span class="constraint-hint">Single-line clinical diagnosis</span>
               </label>
               <input
                 type="text"
@@ -1897,50 +2541,56 @@
               />
             </div>
           </div>
-        </div>
 
-        <!-- Medication Chart (Rx) -->
-        <div class="clinical-card">
-          <div class="rx-banner">
-            <div style="display: flex; align-items: center; gap: 0.75rem;">
-              <span class="rx-symbol">℞</span>
-              <div>
-                <div class="section-title" style="margin: 0;">Medication Chart</div>
-                <span class="constraint-hint">Dosage: type "1" for 1-0-0-1 / 1-1-0-1 auto-format, or "q" for q2h schedule</span>
+          <!-- Medication Chart (Rx) inside the same card -->
+          <div style="border-top: 1.5px solid var(--border-light); padding-top: 1.25rem;">
+            <div class="rx-banner">
+              <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <span class="rx-symbol">℞</span>
+                <div>
+                  <div class="section-title" style="margin: 0;">Medication Chart</div>
+                  <span class="constraint-hint">Dosage: type "1" for 1-0-0-1 / 1-1-0-1 auto-format, or "q" for q2h schedule</span>
+                </div>
               </div>
+              <button type="button" class="btn btn-outline btn-sm card-edit-only-action" onclick="addRxRow()">+ Add Medicine Row</button>
             </div>
-            <button type="button" class="btn btn-outline btn-sm" onclick="addRxRow()">+ Add Medicine Row</button>
-          </div>
 
-          <div class="table-scroll-wrap">
-            <table class="med-table" id="rxTable">
-              <thead>
-                <tr>
-                  <th style="width: 52px;">S. No.</th>
-                  <th style="min-width: 190px;">Medicine Name</th>
-                  <th style="width: 135px;">Form</th>
-                  <th style="width: 155px;">Dosage &amp; Freq.</th>
-                  <th style="width: 145px;">Relation to Food</th>
-                  <th style="width: 110px;">Duration</th>
-                  <th style="min-width: 190px;">Special Instructions</th>
-                </tr>
-              </thead>
-              <tbody id="rxTableBody"></tbody>
-            </table>
+            <div class="table-scroll-wrap">
+              <table class="med-table" id="rxTable">
+                <thead>
+                  <tr>
+                    <th style="width: 52px;">S. No.</th>
+                    <th style="min-width: 190px;">Medicine Name</th>
+                    <th style="width: 135px;">Form</th>
+                    <th style="width: 155px;">Dosage &amp; Freq.</th>
+                    <th style="width: 145px;">Relation to Food</th>
+                    <th style="width: 110px;">Duration</th>
+                    <th style="min-width: 190px;">Special Instructions</th>
+                    <th style="width: 48px;"></th>
+                  </tr>
+                </thead>
+                <tbody id="rxTableBody"></tbody>
+              </table>
+            </div>
           </div>
         </div>
 
-        <!-- Investigations & Advice -->
-        <div class="clinical-card">
+        <!-- 04. Investigations & Advice -->
+        <div id="card-doc-investigations" class="clinical-card">
           <div class="section-header">
             <div class="section-title">
               <span>04. Investigations &amp; Advice</span>
             </div>
-            <span class="section-badge">Page 2 • Clinical Guidance</span>
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <button type="button" id="editBtn-investigations" class="btn btn-outline btn-sm" style="display: none;" onclick="toggleClinicalCardEdit('investigations')">
+                ✎ Edit
+              </button>
+              <span class="section-badge">Clinical Guidance</span>
+            </div>
           </div>
 
           <div class="form-grid">
-            <!-- Investigations / Laboratory Tests Advised: Markdown with ONLY numbered list -->
+            <!-- Investigations / Laboratory Tests Advised: Numbered list only -->
             <div class="field-group col-12">
               <label class="field-label">
                 Investigations / Laboratory Tests Advised
@@ -1951,15 +2601,16 @@
                   <div class="md-tools">
                     <button type="button" class="md-btn" onclick="appendNumberedItem('investigationsMd')">+ Add Numbered Item</button>
                   </div>
-                  <span class="constraint-hint">Auto-enforces strict 1. 2. 3. numbered list</span>
+                  <span class="constraint-hint">Only numbered lists permitted</span>
                 </div>
                 <div class="md-split">
                   <textarea
                     id="investigationsMd"
                     class="md-textarea"
-                    placeholder="1. Complete Blood Count (CBC)&#10;2. Fasting &amp; Postprandial Blood Glucose"
-                    onkeydown="handleNumberedListKeydown(event, this)"
-                    oninput="enforceNumberedMarkdown(this, 'investigationsPreview')"
+                    placeholder="1. Complete Blood Count (CBC)&#10;2. Fasting &amp; Postprandial Blood Sugar"
+                    onfocus="initNumberedListOnFocus(this)"
+                    onkeydown="handleNumberedListKeydown(event, this, 'investigationsPreview')"
+                    oninput="renderNumberedMarkdownPreview(this, 'investigationsPreview')"
                   ></textarea>
                   <div class="md-preview">
                     <span class="md-preview-label">Numbered List Preview</span>
@@ -1979,11 +2630,11 @@
                 id="dietCounselling"
                 class="input-control"
                 rows="3"
-                placeholder="Maintain adequate oral hydration (2.5–3 L/day), consume warm balanced meals, avoid cold/fried foods, and ensure 7–8 hours of restful sleep."
+                placeholder="Warm saline gargles twice daily, adequate oral hydration, avoid cold beverages and oily food..."
               ></textarea>
             </div>
 
-            <!-- Red-Flag Symptoms: Markdown with ONLY numbered list -->
+            <!-- Red-Flag Symptoms: Numbered list only -->
             <div class="field-group col-12">
               <label class="field-label">
                 Red-Flag Symptoms (Seek Urgent Medical Attention if Present)
@@ -1992,21 +2643,22 @@
               <div class="md-wrapper">
                 <div class="md-toolbar">
                   <div class="md-tools">
-                    <button type="button" class="md-btn" onclick="appendNumberedItem('redFlagsMd')">+ Add Numbered Item</button>
+                    <button type="button" class="md-btn" onclick="appendNumberedItem('redFlagMd')">+ Add Numbered Item</button>
                   </div>
-                  <span class="constraint-hint">Auto-enforces strict 1. 2. 3. numbered list</span>
+                  <span class="constraint-hint">Only numbered lists permitted</span>
                 </div>
                 <div class="md-split">
                   <textarea
-                    id="redFlagsMd"
+                    id="redFlagMd"
                     class="md-textarea"
-                    placeholder="1. Persistent high-grade fever (&gt;102°F) not responding to antipyretics&#10;2. Shortness of breath, chest pain, or confusion"
-                    onkeydown="handleNumberedListKeydown(event, this)"
-                    oninput="enforceNumberedMarkdown(this, 'redFlagsPreview')"
+                    placeholder="1. Persistent high-grade fever >102°F despite medication&#10;2. Shortness of breath, chest pain, or dizziness"
+                    onfocus="initNumberedListOnFocus(this)"
+                    onkeydown="handleNumberedListKeydown(event, this, 'redFlagPreview')"
+                    oninput="renderNumberedMarkdownPreview(this, 'redFlagPreview')"
                   ></textarea>
                   <div class="md-preview">
                     <span class="md-preview-label">Numbered List Preview</span>
-                    <div id="redFlagsPreview"></div>
+                    <div id="redFlagPreview"></div>
                   </div>
                 </div>
               </div>
@@ -2014,23 +2666,26 @@
           </div>
         </div>
 
-        <!-- Co-Morbid Conditions & Regular Medications -->
-        <div class="clinical-card">
+        <!-- 05. Co-Morbid Conditions (Separate Card) -->
+        <div id="card-doc-comorbid" class="clinical-card">
           <div class="section-header">
             <div class="section-title">
-              <span>05. Co-Morbid Conditions &amp; Regular Medications</span>
+              <span>05. Co-Morbid Conditions</span>
             </div>
-            <span class="section-badge">Chronic History</span>
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <button type="button" id="editBtn-comorbid" class="btn btn-outline btn-sm" style="display: none;" onclick="toggleClinicalCardEdit('comorbid')">
+                ✎ Edit
+              </button>
+              <span class="section-badge">Chronic History</span>
+            </div>
           </div>
 
           <div class="form-grid">
-            <!-- Co-morbid Checkboxes from PDF -->
             <div class="field-group col-12">
-              <label class="field-label">Co-morbid Conditions</label>
               <div class="comorbid-grid" id="comorbidGrid"></div>
             </div>
 
-            <!-- Other Conditions / Duration: Markdown with ONLY numbered list -->
+            <!-- Other Conditions / Duration: Numbered list only -->
             <div class="field-group col-12">
               <label class="field-label">
                 Other Conditions / Duration
@@ -2041,15 +2696,16 @@
                   <div class="md-tools">
                     <button type="button" class="md-btn" onclick="appendNumberedItem('otherConditionsMd')">+ Add Numbered Item</button>
                   </div>
-                  <span class="constraint-hint">Auto-enforces strict 1. 2. 3. numbered list</span>
+                  <span class="constraint-hint">Only numbered lists permitted</span>
                 </div>
                 <div class="md-split">
                   <textarea
                     id="otherConditionsMd"
                     class="md-textarea"
-                    placeholder="1. Allergic Rhinitis — 4 years"
-                    onkeydown="handleNumberedListKeydown(event, this)"
-                    oninput="enforceNumberedMarkdown(this, 'otherConditionsPreview')"
+                    placeholder="1. Allergic Rhinitis — 4 years&#10;2. Mild Acid Peptic Disease — 1 year"
+                    onfocus="initNumberedListOnFocus(this)"
+                    onkeydown="handleNumberedListKeydown(event, this, 'otherConditionsPreview')"
+                    oninput="renderNumberedMarkdownPreview(this, 'otherConditionsPreview')"
                   ></textarea>
                   <div class="md-preview">
                     <span class="md-preview-label">Numbered List Preview</span>
@@ -2058,36 +2714,61 @@
                 </div>
               </div>
             </div>
+          </div>
+        </div>
 
-            <!-- Regular / Ongoing Medications Chart -->
-            <div class="field-group col-12">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
-                <label class="field-label">Regular / Ongoing Medications Chart</label>
-                <button type="button" class="btn btn-outline btn-sm" onclick="addRegularMedRow()">+ Add Row</button>
-              </div>
-              <div class="table-scroll-wrap">
-                <table class="med-table" id="regularMedTable">
-                  <thead>
-                    <tr>
-                      <th style="width: 52px;">S. No.</th>
-                      <th style="min-width: 190px;">Regular Medicine &amp; Strength</th>
-                      <th style="width: 130px;">Form</th>
-                      <th style="width: 150px;">Dose &amp; Freq.</th>
-                      <th style="width: 145px;">Relation to Food</th>
-                      <th style="width: 135px;">Since When</th>
-                      <th style="min-width: 165px;">Remarks</th>
-                    </tr>
-                  </thead>
-                  <tbody id="regularMedBody"></tbody>
-                </table>
-              </div>
+        <!-- 06. Regular / Ongoing Medications Chart (Separate Card) -->
+        <div id="card-doc-regular" class="clinical-card">
+          <div class="section-header">
+            <div class="section-title">
+              <span>06. Regular / Ongoing Medications Chart</span>
             </div>
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <button type="button" id="editBtn-regular" class="btn btn-outline btn-sm" style="display: none;" onclick="toggleClinicalCardEdit('regular')">
+                ✎ Edit
+              </button>
+              <button type="button" class="btn btn-outline btn-sm card-edit-only-action" onclick="addRegularMedRow()">+ Add Row</button>
+            </div>
+          </div>
 
-            <!-- Next Follow-up Date: Calendar Popup -->
+          <div class="table-scroll-wrap">
+            <table class="med-table" id="regularMedTable">
+              <thead>
+                <tr>
+                  <th style="width: 52px;">S. No.</th>
+                  <th style="min-width: 190px;">Regular Medicine &amp; Strength</th>
+                  <th style="width: 125px;">Form</th>
+                  <th style="width: 145px;">Dose &amp; Freq.</th>
+                  <th style="width: 140px;">Relation to Food</th>
+                  <th style="width: 135px;">Since When</th>
+                  <th style="min-width: 170px;">Remarks</th>
+                  <th style="width: 48px;"></th>
+                </tr>
+              </thead>
+              <tbody id="regularMedBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 07. Next Follow-up & Prescription Actions (Separate Card) -->
+        <div id="card-doc-followup" class="clinical-card">
+          <div class="section-header">
+            <div class="section-title">
+              <span>07. Next Follow-up &amp; Prescription Actions</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <button type="button" id="editBtn-followup" class="btn btn-outline btn-sm" style="display: none;" onclick="toggleClinicalCardEdit('followup')">
+                ✎ Edit
+              </button>
+              <span class="section-badge">Sign-Off</span>
+            </div>
+          </div>
+
+          <div class="form-grid" style="margin-bottom: 1.25rem; align-items: end;">
             <div class="field-group col-4">
               <label class="field-label" for="nextFollowUpDisplay">
-                Next Follow-up Date (or SOS)
-                <span class="constraint-hint">Calendar Pop-up</span>
+                Next Follow-up Date
+                <span class="constraint-hint">Calendar popup</span>
               </label>
               <div class="calendar-icon-wrap">
                 <input
@@ -2107,29 +2788,35 @@
               </div>
             </div>
 
-            <div class="field-group col-8" style="justify-content: flex-end;">
-              <div style="font-size: 0.8rem; color: var(--text-secondary); background: var(--bg-surface-subtle); padding: 0.65rem 0.9rem; border-radius: var(--radius-sm); border: 1px solid var(--border-light);">
-                <strong>Patient Note:</strong> Please bring this prescription and previous reports on your next visit.
-              </div>
+            <div class="field-group col-8">
+              <label class="field-label" for="followUpSosNote">
+                Follow-up Instructions
+                <span class="constraint-hint">SOS / Review guidance</span>
+              </label>
+              <input
+                type="text"
+                id="followUpSosNote"
+                class="input-control"
+                style="width: 100%;"
+                placeholder="Review after 5 days with lab reports (or SOS if symptoms worsen)"
+              />
             </div>
           </div>
-        </div>
 
-        <!-- Doctor Footer & Print Button (No Action for Print Button as requested) -->
-        <div class="footer-action-bar">
-          <div>
-            <div style="font-weight: 800; font-size: 0.88rem; color: var(--primary);">Dr. Kalaiarasan Kalaichelvan, MBBS • TNMC Reg. No.: 196541</div>
-            <div class="legal-note">Valid for dispensing by a registered pharmacist. Not valid for medico-legal purposes unless separately certified.</div>
-          </div>
-
-          <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-            <button type="button" class="btn btn-teal" onclick="saveDoctorPrescription()">
-              Save Prescription
-            </button>
-            <!-- Print Button: Explicitly NO action for now -->
-            <button type="button" id="printPrescriptionBtn" class="btn btn-primary" onclick="void(0)">
-              🖨 Print Prescription
-            </button>
+          <!-- Doctor Footer & Print Button (Disabled while any Doctor view card is in Edit Mode) -->
+          <div class="footer-action-bar" style="margin-top: 0;">
+            <div>
+              <div id="docSignOffText" style="font-weight: 800; font-size: 0.88rem; color: var(--primary);">Dr. Kalaiarasan Kalaichelvan, MBBS • TNMC Reg. No.: 196541</div>
+              <div class="legal-note">Valid for dispensing by a registered pharmacist. Not valid for medico-legal purposes unless separately certified.</div>
+            </div>
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+              <button type="button" id="docSaveRxBtn" class="btn btn-teal" onclick="saveDoctorPrescription()">
+                Save Prescription Record
+              </button>
+              <button type="button" id="docPrintRxBtn" class="btn btn-primary" title="Print preview action disabled in this mockup">
+                🖨 Print Prescription
+              </button>
+            </div>
           </div>
         </div>
 
@@ -2138,23 +2825,21 @@
   </main>
 
   <!-- ========================================================================
-       5. ADMIN VIEW
+       5. ADMIN VIEW (FULL WIDTH, NO HEADER CARD, SCROLLABLE STAFF LISTS)
        ======================================================================== -->
   <section id="view-admin" class="view-container">
-    <div class="main-stage">
-      <div class="clinic-letterhead" style="background: linear-gradient(135deg, #1e293b 0%, #0f4c81 100%);">
-        <div class="doc-identity">
-          <h2>CLINICAL PORTAL ADMINISTRATION</h2>
-          <div class="creds">Staff Directory • System Audit Logs • Database Inspector</div>
-          <div class="reg-badge">Clinic Node: Thirukkattuppalli-01</div>
+    <div class="main-stage admin-full-width">
+
+      <!-- Pending Staff Registration Approvals (Visible to Admin & Primary Doctor) -->
+      <div id="pendingApprovalsCard" class="clinical-card" style="display: none; border-color: #fcd34d; background: #fffbeb;">
+        <div class="section-header">
+          <div class="section-title" style="color: #b45309;">Pending Staff Registration Approvals</div>
+          <span class="section-badge" id="pendingCountBadge" style="background: #fef3c7; color: #b45309;">0 Pending</span>
         </div>
-        <div class="clinic-meta">
-          <div><strong>System Status:</strong> Operational (v2.6)</div>
-          <div><strong>Database Mode:</strong> <span id="adminDbStatusBadge">READ-ONLY</span></div>
-        </div>
+        <div id="pendingApprovalsList" style="display: flex; flex-direction: column; gap: 0.65rem;"></div>
       </div>
 
-      <!-- 1, 2, 3: Receptionist, Nurse & Doctor Account Lists -->
+      <!-- 1, 2, 3: Receptionist, Nurse & Doctor Account Lists (Scrollable) -->
       <div class="admin-grid">
         <!-- Receptionist Accounts -->
         <div class="clinical-card" style="margin-bottom: 0;">
@@ -2174,11 +2859,20 @@
           <div id="nurseAccountList" class="staff-list"></div>
         </div>
 
-        <!-- Doctor Accounts -->
+        <!-- Doctor Accounts (Only Admin Can Assign Primary Doctor) -->
         <div class="clinical-card" style="margin-bottom: 0;">
           <div class="section-header">
             <div class="section-title" style="font-size: 0.92rem;">Doctor Accounts</div>
-            <span class="section-badge" id="docCountBadge">0</span>
+            <div style="display: flex; align-items: center; gap: 0.45rem;">
+              <span class="constraint-hint">1 Primary Doctor</span>
+              <span class="section-badge" id="docCountBadge">0</span>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.85rem; padding-bottom: 0.75rem; border-bottom: 1px dashed var(--border-light);">
+            <select id="adminPrimaryDocSelect" class="input-control" style="height: 36px; font-size: 0.8rem; padding: 0.3rem 0.65rem;"></select>
+            <button type="button" class="btn btn-primary btn-sm" style="white-space: nowrap; height: 36px;" onclick="assignPrimaryDoctorFromSelect()">
+              ★ Assign Primary
+            </button>
           </div>
           <div id="docAccountList" class="staff-list"></div>
         </div>
@@ -2200,7 +2894,8 @@
             <div class="section-title">Clinical Database Records</div>
             <span class="constraint-hint">Default state on load is strictly Read-Only. Toggle Edit Mode to modify records.</span>
           </div>
-          <div style="display: flex; gap: 0.5rem;">
+          <div style="display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;">
+            <span id="adminDbStatusBadge" class="section-badge">READ-ONLY</span>
             <button type="button" id="dbEditToggleBtn" class="btn btn-primary btn-sm" onclick="toggleDbEditMode()">
               Enable Edit Option
             </button>
@@ -2263,11 +2958,11 @@
        STAFF ACCOUNT DETAILS POP-UP MODAL (ADMIN VIEW)
        ======================================================================== -->
   <div id="staffModalBackdrop" class="modal-backdrop" onclick="closeStaffModalOnBackdrop(event)">
-    <div class="staff-modal-card" role="dialog" aria-modal="true">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+    <div class="staff-modal-card" role="dialog" aria-modal="true" aria-labelledby="modalStaffName">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
         <div>
-          <span id="modalStaffRoleBadge" class="section-badge">ROLE</span>
-          <h3 id="modalStaffName" style="margin-top: 0.4rem; color: var(--primary); font-size: 1.15rem;">Staff Name</h3>
+          <span id="modalStaffRoleBadge" class="section-badge" style="margin-bottom: 0.4rem; display: inline-block;">Role</span>
+          <h3 id="modalStaffName" style="font-size: 1.15rem; font-weight: 800; color: var(--primary);">Staff Name</h3>
         </div>
         <button type="button" class="btn btn-outline btn-sm" onclick="closeStaffModal()">✕</button>
       </div>
@@ -2275,32 +2970,119 @@
     </div>
   </div>
 
+  <!-- ========================================================================
+       ADMIN ROLE IMPERSONATION PICKER MODAL (SELECT WHICH STAFF ACCOUNT TO OPEN)
+       ======================================================================== -->
+  <div id="rolePickerBackdrop" class="modal-backdrop" onclick="if(event.target.id==='rolePickerBackdrop') closeRolePickerModal()">
+    <div class="staff-modal-card" role="dialog" aria-modal="true" aria-labelledby="rolePickerTitle" style="max-width: 480px;">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.9rem;">
+        <div>
+          <span class="section-badge" style="margin-bottom: 0.35rem; display: inline-block;">Admin Review Mode</span>
+          <h3 id="rolePickerTitle" style="font-size: 1.12rem; font-weight: 800; color: var(--primary);">Select Staff Account</h3>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeRolePickerModal()">✕</button>
+      </div>
+      <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.9rem;">
+        Choose an active staff member below to inspect and operate their workspace view directly:
+      </p>
+      <div id="rolePickerList" class="staff-list" style="max-height: 310px;"></div>
+    </div>
+  </div>
+
   <!-- TOAST FEEDBACK -->
   <div id="toast" class="toast"></div>
 
   <!-- ========================================================================
-       VANILLA JAVASCRIPT APPLICATION LOGIC
+       VANILLA JAVASCRIPT APPLICATION LOGIC (RUST-INSPIRED OWNERSHIP & ENUMS)
        ======================================================================== -->
   <script>
+    'use strict';
+
     /* ========================================================================
-       1. APPLICATION STATE & MOCK CLINICAL DATABASE
+       1. IMMUTABLE CONSTANTS, TAGGED ENUMS & RESULT HELPERS
        ======================================================================== */
-    const todayObj = new Date();
-    todayObj.setHours(0, 0, 0, 0);
+    const Role = Object.freeze({
+      RECEPTIONIST: 'receptionist',
+      NURSE: 'nurse',
+      DOCTOR: 'doctor',
+      ADMIN: 'admin'
+    });
+
+    const RepMode = Object.freeze({
+      NEW: 'New',
+      FOLLOWUP: 'Follow-up',
+      SEARCH: 'Search'
+    });
+
+    const Ok = (value) => Object.freeze({ ok: true, value });
+    const Err = (error) => Object.freeze({ ok: false, error });
+
+    const todayObj = (() => {
+      const d = new Date();
+      d.setHours(0, 0, 0, 0);
+      return Object.freeze(d);
+    })();
+
+    const MONTH_NAMES = Object.freeze([
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ]);
+
+    const COMORBID_OPTIONS = Object.freeze([
+      'None', 'DM', 'HTN', 'CAD/IHD',
+      'Dyslipidaemia', 'Hypothyroidism', 'BA/COPD', 'CKD',
+      'CLD', 'CVA/Stroke', 'Seizure Disorder', 'Osteoarthritis'
+    ]);
+
+    const ALLOWED_VIEWS_BY_ROLE = Object.freeze({
+      [Role.RECEPTIONIST]: Object.freeze([Role.RECEPTIONIST]),
+      [Role.NURSE]: Object.freeze([Role.NURSE]),
+      [Role.DOCTOR]: Object.freeze([Role.DOCTOR]),
+      [Role.ADMIN]: Object.freeze([Role.RECEPTIONIST, Role.NURSE, Role.DOCTOR, Role.ADMIN])
+    });
+
+    const CARD_DOM_MAP = Object.freeze({
+      patient: 'section-patient-details',
+      vitals: 'section-vitals',
+      exam: 'card-doc-exam',
+      investigations: 'card-doc-investigations',
+      comorbid: 'card-doc-comorbid',
+      regular: 'card-doc-regular',
+      followup: 'card-doc-followup'
+    });
 
     function formatDisplayDate(date) {
       const dd = String(date.getDate()).padStart(2, '0');
       const mm = String(date.getMonth() + 1).padStart(2, '0');
-      const yyyy = date.getFullYear();
-      return `${dd}-${mm}-${yyyy}`;
+      return `${dd}-${mm}-${date.getFullYear()}`;
     }
 
     const appState = {
       currentUser: null,
+      currentStaffObj: null,
+      loggedInRole: null,
       activeRole: null,
+      previewStaffObj: null,
+      repMode: RepMode.NEW,
+      nextAutoPatientNum: 104,
+      nextStaffSeq: {
+        [Role.RECEPTIONIST]: 107,
+        [Role.NURSE]: 107,
+        [Role.DOCTOR]: 106
+      },
+      nursePatientLoaded: false,
+      cardEditState: {
+        patient: false,
+        vitals: false,
+        exam: false,
+        investigations: false,
+        comorbid: false,
+        regular: false,
+        followup: false
+      },
       dbEditMode: false,
       dbSnapshot: null,
-      calendarTarget: null, // 'dob' or 'followup'
+      calendarTarget: null,
       calViewYear: todayObj.getFullYear(),
       calViewMonth: todayObj.getMonth(),
       selectedDob: null,
@@ -2309,172 +3091,672 @@
       staffAccounts: {
         receptionists: [
           {
-            id: 'REC-101',
+            id: 'REC-2026-0101',
             name: 'Priya Dharshini',
             role: 'Receptionist',
+            roleKey: Role.RECEPTIONIST,
             username: 'reception.priya',
-            phone: '+91 94431 22109',
+            phone: '9443122109',
             email: 'priya.desk@kalai-clinic.in',
             shift: 'Morning (08:30 AM – 01:30 PM)',
             status: 'Active',
+            approved: true,
             lastLogin: 'Today, 08:42 AM'
           },
           {
-            id: 'REC-102',
+            id: 'REC-2026-0102',
             name: 'Karthikeyan R.',
             role: 'Receptionist',
+            roleKey: Role.RECEPTIONIST,
             username: 'reception.karthik',
-            phone: '+91 98424 77612',
+            phone: '9842477612',
             email: 'karthik.desk@kalai-clinic.in',
             shift: 'Evening (04:45 PM – 09:15 PM)',
             status: 'Active',
+            approved: true,
             lastLogin: 'Yesterday, 04:50 PM'
+          },
+          {
+            id: 'REC-2026-0103',
+            name: 'Divya Bharathi',
+            role: 'Front Desk Coordinator',
+            roleKey: Role.RECEPTIONIST,
+            username: 'reception.divya',
+            phone: '9789033411',
+            email: 'divya.desk@kalai-clinic.in',
+            shift: 'Weekend Relief',
+            status: 'Active',
+            approved: true,
+            lastLogin: '2 days ago'
+          },
+          {
+            id: 'REC-2026-0104',
+            name: 'Sathish Kumar V.',
+            role: 'Receptionist',
+            roleKey: Role.RECEPTIONIST,
+            username: 'reception.sathish',
+            phone: '9003188745',
+            email: 'sathish.desk@kalai-clinic.in',
+            shift: 'Morning (08:30 AM – 01:30 PM)',
+            status: 'Active',
+            approved: true,
+            lastLogin: '3 days ago'
+          },
+          {
+            id: 'REC-2026-0105',
+            name: 'Nandhini S.',
+            role: 'Patient Relations',
+            roleKey: Role.RECEPTIONIST,
+            username: 'reception.nandhini',
+            phone: '8870145290',
+            email: 'nandhini.desk@kalai-clinic.in',
+            shift: 'Evening (04:45 PM – 09:15 PM)',
+            status: 'Active',
+            approved: true,
+            lastLogin: '4 days ago'
+          },
+          {
+            id: 'REC-2026-0106',
+            name: 'Vigneshwaran M.',
+            role: 'Billing & Desk',
+            roleKey: Role.RECEPTIONIST,
+            username: 'reception.vignesh',
+            phone: '9629874120',
+            email: 'vignesh.desk@kalai-clinic.in',
+            shift: 'Rotational',
+            status: 'Active',
+            approved: true,
+            lastLogin: '5 days ago'
           }
         ],
         nurses: [
           {
-            id: 'NUR-201',
-            name: 'Kavitha Sundaram, B.Sc (N)',
+            id: 'NUR-2026-0101',
+            name: 'Priya Dharshini',
             role: 'Senior Staff Nurse',
-            username: 'nurse.kavitha',
+            roleKey: Role.NURSE,
+            username: 'nurse.priya',
             regNo: 'TNNMC-88412',
-            phone: '+91 97892 41098',
-            email: 'kavitha.nurse@kalai-clinic.in',
+            phone: '9789241098',
+            email: 'priya.nurse@kalai-clinic.in',
             shift: 'Mon–Sat (09:00 AM – 01:00 PM)',
             status: 'Active',
+            approved: true,
             lastLogin: 'Today, 08:55 AM'
           },
           {
-            id: 'NUR-202',
-            name: 'Anitha M., GNM',
+            id: 'NUR-2026-0102',
+            name: 'Kavitha Sundaram, B.Sc (N)',
             role: 'Clinical Nurse',
-            username: 'nurse.anitha',
+            roleKey: Role.NURSE,
+            username: 'nurse.kavitha',
             regNo: 'TNNMC-91204',
-            phone: '+91 90035 66218',
-            email: 'anitha.nurse@kalai-clinic.in',
+            phone: '9003566218',
+            email: 'kavitha.nurse@kalai-clinic.in',
             shift: 'Mon–Sat (05:00 PM – 09:00 PM)',
             status: 'Active',
+            approved: true,
             lastLogin: 'Yesterday, 05:02 PM'
+          },
+          {
+            id: 'NUR-2026-0103',
+            name: 'Revathi Balasubramanian',
+            role: 'Triage Nurse',
+            roleKey: Role.NURSE,
+            username: 'nurse.revathi',
+            regNo: 'TNNMC-93018',
+            phone: '9442188904',
+            email: 'revathi.nurse@kalai-clinic.in',
+            shift: 'Morning Triage',
+            status: 'Active',
+            approved: true,
+            lastLogin: '2 days ago'
+          },
+          {
+            id: 'NUR-2026-0104',
+            name: 'Deepika P., B.Sc (N)',
+            role: 'Staff Nurse',
+            roleKey: Role.NURSE,
+            username: 'nurse.deepika',
+            regNo: 'TNNMC-94511',
+            phone: '8220477193',
+            email: 'deepika.nurse@kalai-clinic.in',
+            shift: 'Evening Triage',
+            status: 'Active',
+            approved: true,
+            lastLogin: '3 days ago'
+          },
+          {
+            id: 'NUR-2026-0105',
+            name: 'Sangeetha K., GNM',
+            role: 'Clinical Assistant Nurse',
+            roleKey: Role.NURSE,
+            username: 'nurse.sangeetha',
+            regNo: 'TNNMC-95129',
+            phone: '9894511207',
+            email: 'sangeetha.nurse@kalai-clinic.in',
+            shift: 'Rotational',
+            status: 'Active',
+            approved: true,
+            lastLogin: '4 days ago'
+          },
+          {
+            id: 'NUR-2026-0106',
+            name: 'Menaka Devi R.',
+            role: 'Observation Nurse',
+            roleKey: Role.NURSE,
+            username: 'nurse.menaka',
+            regNo: 'TNNMC-96880',
+            phone: '7373910482',
+            email: 'menaka.nurse@kalai-clinic.in',
+            shift: 'Morning Shift',
+            status: 'Active',
+            approved: true,
+            lastLogin: '6 days ago'
           }
         ],
         doctors: [
           {
-            id: 'DOC-001',
-            name: 'Dr. Kalaiarasan Kalaichelvan',
+            id: 'DOC-2026-0101',
+            name: 'Kalaiarasan',
+            fullName: 'Dr. Kalaiarasan Kalaichelvan, MBBS',
             role: 'Chief General Physician (MBBS)',
+            roleKey: Role.DOCTOR,
             username: 'dr.kalaiarasan',
             regNo: 'TNMC Reg. No.: 196541',
-            phone: '+91 86374 28429',
+            phone: '8637428429',
             email: 'kalai.722024@gmail.com',
             shift: 'Mon-Sat, 9:00 AM–1:00 PM & 5:00 PM–9:00 PM',
             status: 'On Duty',
+            approved: true,
+            isPrimary: true,
             lastLogin: 'Today, 09:01 AM'
+          },
+          {
+            id: 'DOC-2026-0102',
+            name: 'Senthilnathan K.',
+            fullName: 'Dr. Senthilnathan K., MD',
+            role: 'Visiting Consultant Physician',
+            roleKey: Role.DOCTOR,
+            username: 'dr.senthil',
+            regNo: 'TNMC Reg. No.: 184210',
+            phone: '9443098123',
+            email: 'senthil.md@kalai-clinic.in',
+            shift: 'Wed & Sat, 10:00 AM–1:00 PM',
+            status: 'Scheduled',
+            approved: true,
+            isPrimary: false,
+            lastLogin: 'Saturday, 10:15 AM'
+          },
+          {
+            id: 'DOC-2026-0103',
+            name: 'Mahalakshmi R.',
+            fullName: 'Dr. Mahalakshmi R., MBBS, DCH',
+            role: 'Visiting Pediatric Consultant',
+            roleKey: Role.DOCTOR,
+            username: 'dr.mahalakshmi',
+            regNo: 'TNMC Reg. No.: 201944',
+            phone: '9842211904',
+            email: 'maha.dch@kalai-clinic.in',
+            shift: 'Tue & Fri, 5:30 PM–8:30 PM',
+            status: 'Scheduled',
+            approved: true,
+            isPrimary: false,
+            lastLogin: 'Friday, 05:40 PM'
+          },
+          {
+            id: 'DOC-2026-0104',
+            name: 'Aravindhan T.',
+            fullName: 'Dr. Aravindhan T., MBBS',
+            role: 'Duty Medical Officer',
+            roleKey: Role.DOCTOR,
+            username: 'dr.aravindhan',
+            regNo: 'TNMC Reg. No.: 214089',
+            phone: '9790455128',
+            email: 'aravind.mo@kalai-clinic.in',
+            shift: 'Relief Duty',
+            status: 'Active',
+            approved: true,
+            isPrimary: false,
+            lastLogin: '3 days ago'
+          },
+          {
+            id: 'DOC-2026-0105',
+            name: 'Keerthana S.',
+            fullName: 'Dr. Keerthana S., MD (Diab.)',
+            role: 'Visiting Diabetologist',
+            roleKey: Role.DOCTOR,
+            username: 'dr.keerthana',
+            regNo: 'TNMC Reg. No.: 190332',
+            phone: '9944120876',
+            email: 'keerthana.diab@kalai-clinic.in',
+            shift: '1st & 3rd Sunday, 9:30 AM–1:00 PM',
+            status: 'Scheduled',
+            approved: true,
+            isPrimary: false,
+            lastLogin: 'Last Sunday'
           }
         ]
       },
 
+      pendingRegistrations: [
+        {
+          id: 'NUR-2026-0107',
+          name: 'Swathi Balaji',
+          role: 'Staff Nurse',
+          roleKey: Role.NURSE,
+          username: 'nurse.swathi',
+          regNo: 'TNNMC-97102',
+          phone: '9443901122',
+          email: 'swathi.nurse@kalai-clinic.in',
+          shift: 'Pending Assignment',
+          status: 'Pending Approval',
+          approved: false,
+          lastLogin: 'Never'
+        }
+      ],
+
       logs: [
         { time: '08:42:10', type: 'AUTH', msg: 'User reception.priya authenticated from Front Desk Terminal.' },
-        { time: '08:55:24', type: 'AUTH', msg: 'User nurse.kavitha authenticated at Triage Station.' },
+        { time: '08:55:24', type: 'AUTH', msg: 'User nurse.priya authenticated at Triage Station.' },
         { time: '09:01:05', type: 'CLINICAL', msg: 'Clinic session initialized for Dr. Kalaiarasan Kalaichelvan (TNMC: 196541).' },
         { time: '09:14:33', type: 'DB', msg: 'Database mounted in strict READ-ONLY mode.' }
       ],
 
       databaseRecords: [
         {
-          id: 'PT-2026-101',
+          id: 'PAT-2026-0101',
           name: 'R. Subramanian',
-          phone: '+91 94432 10982',
+          dob: '14-05-1974 (52 yrs)',
+          gender: 'M',
+          phone: '9443210982',
+          altPhone: '9842100934',
+          address: '12, Agraharam Street, Thirukkattuppalli, Thanjavur, Tamil Nadu - 613104',
           visit: 'Follow-up',
           bp: '130/84',
           impression: 'Essential Hypertension — Controlled',
           status: 'Completed'
         },
         {
-          id: 'PT-2026-102',
+          id: 'PAT-2026-0102',
           name: 'M. Mahalakshmi',
-          phone: '+91 98430 55419',
+          dob: '22-08-1992 (34 yrs)',
+          gender: 'F',
+          phone: '9843055419',
+          altPhone: '',
+          address: '45, South Car Street, Budalur Road, Thirukkattuppalli, Thanjavur, Tamil Nadu - 613104',
           visit: 'New',
           bp: '118/76',
           impression: 'Acute Viral Pharyngitis',
           status: 'In Consultation'
+        },
+        {
+          id: 'PAT-2026-0103',
+          name: 'K. Thirunavukkarasu',
+          dob: '09-11-1968 (58 yrs)',
+          gender: 'M',
+          phone: '9789044120',
+          altPhone: '9443188721',
+          address: '8/2, Cauvery Bank Road, Melathiruppanthuruthi, Thanjavur, Tamil Nadu - 613103',
+          visit: 'Follow-up',
+          bp: '142/88',
+          impression: 'Type 2 Diabetes Mellitus with Dyslipidaemia',
+          status: 'Registered'
         }
       ]
     };
 
-    const COMORBID_OPTIONS = [
-      'None', 'DM', 'HTN', 'CAD/IHD',
-      'Dyslipidaemia', 'Hypothyroidism', 'BA/COPD', 'CKD',
-      'CLD', 'CVA/Stroke', 'Seizure Disorder', 'Osteoarthritis'
-    ];
-
     /* ========================================================================
-       2. INITIALIZATION ON DOM LOAD
+       2. INITIALIZATION ON WINDOW LOAD
        ======================================================================== */
     window.addEventListener('DOMContentLoaded', () => {
-      // Pre-fill non-editable current date
       document.getElementById('ptDate').value = formatDisplayDate(todayObj);
-
-      // Build Co-morbid checkboxes from PDF
+      setReceptionistMode(RepMode.NEW);
+      renderEmptyTableStates();
       renderComorbidCheckboxes();
-
-      // Populate initial 6 rows for Medication Chart & Regular Medications Chart (matching PDF)
-      for (let i = 0; i < 6; i++) {
-        addRxRow();
-        addRegularMedRow();
-      }
-
-      // Initialize Admin views
       renderAdminStaffLists();
       renderAppLogs();
       renderAdminDbTable();
 
-      // Close smart dropdowns on outside click
+      ['chiefComplaintsPreview', 'briefHistoryPreview', 'investigationsPreview', 'redFlagPreview', 'otherConditionsPreview'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = '<span style="color:#94a3b8;font-style:italic;">Numbered items will render here...</span>';
+      });
+
       document.addEventListener('click', (e) => {
         if (!e.target.closest('.combo-wrap')) {
           document.querySelectorAll('.smart-dropdown.open').forEach(dd => dd.classList.remove('open'));
         }
       });
+
+      window.addEventListener('resize', checkViewportRestriction);
+      window.addEventListener('orientationchange', checkViewportRestriction);
     });
 
     /* ========================================================================
-       3. LOGIN & ROLE NAVIGATION ROUTING
+       3. LOGIN, REGISTRATION, APPROVALS & ROLE NAVIGATION ROUTING
        ======================================================================== */
+    function isSmallScreen() {
+      const minSide = Math.min(window.innerWidth, window.innerHeight);
+      const isPhoneTouch = window.matchMedia('(pointer: coarse)').matches && minSide < 600;
+      return window.innerWidth < 768 || isPhoneTouch;
+    }
+
+    function formatPatientIdWithHyphens(inputEl) {
+      if (!inputEl || inputEl.disabled || inputEl.value.includes('(Preview)')) return;
+      const raw = inputEl.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 11);
+      if (raw.length <= 3) {
+        inputEl.value = raw;
+      } else if (raw.length <= 7) {
+        inputEl.value = `${raw.slice(0, 3)}-${raw.slice(3)}`;
+      } else {
+        inputEl.value = `${raw.slice(0, 3)}-${raw.slice(3, 7)}-${raw.slice(7)}`;
+      }
+    }
+
+    function setAuthPanel(panel) {
+      document.getElementById('authTabSignIn').classList.toggle('active', panel === 'signin');
+      document.getElementById('authTabRegister').classList.toggle('active', panel === 'register');
+      document.getElementById('authPanelSignIn').style.display = panel === 'signin' ? 'block' : 'none';
+      document.getElementById('authPanelRegister').style.display = panel === 'register' ? 'block' : 'none';
+    }
+
+    function toggleRegQualificationField() {
+      const role = document.getElementById('regRole').value;
+      document.getElementById('regQualificationGroup').style.display =
+        (role === Role.NURSE || role === Role.DOCTOR) ? 'flex' : 'none';
+    }
+
+    function validateStaffRegistration(roleKey, name, username, phone) {
+      if (!name || !username) {
+        return Err('Please enter Full Name and Username.');
+      }
+      if (!/^[6-9]\d{9}$/.test(phone)) {
+        return Err('Enter a valid 10-digit Indian mobile number starting with 6–9.');
+      }
+      return Ok({ roleKey, name, username, phone });
+    }
+
+    function handleStaffRegistration(e) {
+      e.preventDefault();
+      const validation = validateStaffRegistration(
+        document.getElementById('regRole').value,
+        document.getElementById('regFullName').value.trim(),
+        document.getElementById('regUsername').value.trim().toLowerCase(),
+        document.getElementById('regPhone').value.trim()
+      );
+
+      if (!validation.ok) {
+        showToast(validation.error);
+        return;
+      }
+
+      const { roleKey, name, username, phone } = validation.value;
+      const qual = document.getElementById('regQualification').value.trim();
+
+      const prefixMap = Object.freeze({
+        [Role.RECEPTIONIST]: 'REC',
+        [Role.NURSE]: 'NUR',
+        [Role.DOCTOR]: 'DOC'
+      });
+      const roleLabelMap = Object.freeze({
+        [Role.RECEPTIONIST]: 'Receptionist',
+        [Role.NURSE]: 'Staff Nurse',
+        [Role.DOCTOR]: 'Consultant Doctor'
+      });
+
+      const seqNum = appState.nextStaffSeq[roleKey]++;
+      const generatedId = `${prefixMap[roleKey]}-2026-${String(seqNum).padStart(4, '0')}`;
+
+      const newPending = Object.freeze({
+        id: generatedId,
+        name,
+        fullName: roleKey === Role.DOCTOR ? `Dr. ${name}` : name,
+        role: roleLabelMap[roleKey],
+        roleKey,
+        username,
+        regNo: qual || (roleKey === Role.RECEPTIONIST ? undefined : 'Pending Verification'),
+        phone,
+        email: `${username}@kalai-clinic.in`,
+        shift: 'Pending Assignment',
+        status: 'Pending Approval',
+        approved: false,
+        isPrimary: false,
+        lastLogin: 'Never'
+      });
+
+      appState.pendingRegistrations = [newPending, ...appState.pendingRegistrations];
+      renderAdminStaffLists();
+      addAppLog('AUTH', `New ${roleLabelMap[roleKey]} registration (${name} • ${generatedId}) awaiting Primary Doctor/Admin approval.`);
+
+      document.getElementById('registerForm').reset();
+      toggleRegQualificationField();
+      setAuthPanel('signin');
+      document.getElementById('loginUsername').value = generatedId;
+      showToast(`Account created (${generatedId})! Pending approval from Primary Doctor / Admin.`);
+    }
+
+    function findStaffByIdentifier(identifier) {
+      const q = identifier.trim().toLowerCase();
+      const approvedAll = [
+        ...appState.staffAccounts.receptionists,
+        ...appState.staffAccounts.nurses,
+        ...appState.staffAccounts.doctors
+      ];
+      const approvedMatch = approvedAll.find(
+        s => s.id.toLowerCase() === q || s.username.toLowerCase() === q || s.name.toLowerCase() === q
+      );
+      if (approvedMatch) return { status: 'APPROVED', staff: approvedMatch };
+
+      const pendingMatch = appState.pendingRegistrations.find(
+        s => s.id.toLowerCase() === q || s.username.toLowerCase() === q || s.name.toLowerCase() === q
+      );
+      if (pendingMatch) return { status: 'PENDING', staff: pendingMatch };
+
+      return { status: 'NONE', staff: null };
+    }
+
+    function getDefaultStaffForRole(role) {
+      switch (role) {
+        case Role.RECEPTIONIST:
+          return appState.staffAccounts.receptionists[0];
+        case Role.NURSE:
+          return appState.staffAccounts.nurses[0];
+        case Role.DOCTOR:
+          return appState.staffAccounts.doctors.find(d => d.isPrimary) || appState.staffAccounts.doctors[0];
+        default:
+          return { id: 'ADM-2026-0001', name: 'System Admin', roleKey: Role.ADMIN };
+      }
+    }
+
+    function formatTopbarUserBadge(staffObj, role) {
+      if (role === Role.ADMIN && !appState.previewStaffObj) {
+        return `${staffObj?.name || 'System Admin'} ${staffObj?.id || 'ADM-2026-0001'}`;
+      }
+      if (appState.loggedInRole === Role.ADMIN && appState.previewStaffObj && appState.activeRole !== Role.ADMIN) {
+        return `Admin → ${appState.previewStaffObj.name} ${appState.previewStaffObj.id}`;
+      }
+      const fallback = getDefaultStaffForRole(role);
+      const s = staffObj && staffObj.roleKey === role ? staffObj : fallback;
+      return `${s.name} ${s.id}`;
+    }
+
+    function handleRolePillClick(targetRole) {
+      if (appState.loggedInRole === Role.ADMIN) {
+        if (targetRole === Role.ADMIN) {
+          appState.previewStaffObj = null;
+          switchView(Role.ADMIN);
+          return;
+        }
+        openRolePickerModal(targetRole);
+        return;
+      }
+      switchView(targetRole);
+    }
+
+    function openRolePickerModal(roleKey) {
+      const map = {
+        [Role.RECEPTIONIST]: { title: 'Select Receptionist Account', list: appState.staffAccounts.receptionists },
+        [Role.NURSE]: { title: 'Select Nurse Account', list: appState.staffAccounts.nurses },
+        [Role.DOCTOR]: { title: 'Select Doctor Account', list: appState.staffAccounts.doctors }
+      };
+      const entry = map[roleKey];
+      if (!entry) return;
+
+      document.getElementById('rolePickerTitle').textContent = entry.title;
+      document.getElementById('rolePickerList').innerHTML = entry.list.map(person => `
+        <div class="staff-item" onclick="selectAdminPreviewUser('${roleKey}', '${escapeHtml(person.id)}')">
+          <div class="staff-item-info">
+            <strong style="display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;">
+              ${escapeHtml(person.fullName || person.name)}
+              ${person.isPrimary ? '<span class="primary-doc-pill">★ Primary Doctor</span>' : ''}
+            </strong>
+            <span>${escapeHtml(person.id)} • ${escapeHtml(person.role)}</span>
+          </div>
+          <span class="btn btn-primary btn-sm">Open View →</span>
+        </div>
+      `).join('');
+
+      document.getElementById('rolePickerBackdrop').classList.add('open');
+    }
+
+    function closeRolePickerModal() {
+      document.getElementById('rolePickerBackdrop').classList.remove('open');
+    }
+
+    function selectAdminPreviewUser(roleKey, staffId) {
+      const lookup = findStaffByIdentifier(staffId);
+      if (lookup.status === 'APPROVED') {
+        appState.previewStaffObj = lookup.staff;
+        addAppLog('INFO', `Admin opened ${roleKey.toUpperCase()} view as ${lookup.staff.name} (${lookup.staff.id}).`);
+      }
+      closeRolePickerModal();
+      switchView(roleKey);
+    }
+
+    function renderActiveDoctorDetails() {
+      const activeDoc =
+        (appState.loggedInRole === Role.ADMIN && appState.previewStaffObj && appState.previewStaffObj.roleKey === Role.DOCTOR)
+          ? appState.previewStaffObj
+          : (appState.currentStaffObj && appState.currentStaffObj.roleKey === Role.DOCTOR)
+            ? appState.currentStaffObj
+            : getDefaultStaffForRole(Role.DOCTOR);
+
+      const displayFull = activeDoc.fullName || `Dr. ${activeDoc.name}`;
+      const regText = activeDoc.regNo || 'TNMC Reg. No.: 196541';
+      const phoneFormatted = activeDoc.phone && activeDoc.phone.length === 10
+        ? `+91 ${activeDoc.phone.slice(0, 5)} ${activeDoc.phone.slice(5)}`
+        : `+91 ${activeDoc.phone || '86374 28429'}`;
+      const emailText = activeDoc.email || 'kalai.722024@gmail.com';
+      const timingsText = activeDoc.shift || 'Mon-Sat, 9:00 AM–1:00 PM & 5:00 PM–9:00 PM';
+
+      document.getElementById('docLetterheadName').textContent = displayFull.toUpperCase();
+      document.getElementById('docLetterheadCreds').textContent = activeDoc.role || 'MBBS | General Physician';
+      document.getElementById('docLetterheadReg').textContent = regText;
+      document.getElementById('docLetterheadContact').innerHTML = `<strong>Contact:</strong> ${escapeHtml(phoneFormatted)} | ${escapeHtml(emailText)}`;
+      document.getElementById('docLetterheadTimings').innerHTML = `<strong>Timings:</strong> ${escapeHtml(timingsText)}`;
+      document.getElementById('docSignOffText').textContent = `${displayFull} • ${regText}`;
+    }
+
+    function syncActionButtonsEditLock() {
+      const nurseEditing = appState.cardEditState.patient || appState.cardEditState.vitals;
+      const nurseBtn = document.getElementById('nurseSaveForwardBtn');
+      const nurseHint = document.getElementById('nurseActionHint');
+      if (nurseBtn) nurseBtn.disabled = nurseEditing;
+      if (nurseHint) {
+        nurseHint.textContent = nurseEditing
+          ? 'Complete active card edits (click "✓ Done") before forwarding to Doctor.'
+          : 'Nursing Station: Ensure all vitals are within validated physiological limits.';
+      }
+
+      const doctorEditing = Object.values(appState.cardEditState).some(Boolean);
+      const docSaveBtn = document.getElementById('docSaveRxBtn');
+      const docPrintBtn = document.getElementById('docPrintRxBtn');
+      if (docSaveBtn) docSaveBtn.disabled = doctorEditing;
+      if (docPrintBtn) docPrintBtn.disabled = doctorEditing;
+    }
+
+    function checkViewportRestriction() {
+      const blocker = document.getElementById('viewportBlocker');
+      const restrictedRole = appState.activeRole === Role.DOCTOR || appState.activeRole === Role.ADMIN;
+      blocker.classList.toggle('active', restrictedRole && isSmallScreen());
+    }
+
+    function resolveLoginCredentials(rawUser) {
+      const lookup = findStaffByIdentifier(rawUser);
+      if (lookup.status === 'PENDING') {
+        return Err(`Account created, but pending approval from Primary Doctor / Admin. (${lookup.staff.id})`);
+      }
+      if (lookup.status === 'APPROVED') {
+        return Ok({ targetView: lookup.staff.roleKey, staffObj: lookup.staff });
+      }
+
+      const lower = rawUser.toLowerCase();
+      if (lower.includes('admin') || lower.startsWith('adm-') || lower === 'adm') {
+        return Ok({
+          targetView: Role.ADMIN,
+          staffObj: { id: 'ADM-2026-0001', name: 'System Admin', roleKey: Role.ADMIN }
+        });
+      }
+      if (lower.includes('doc') || lower.includes('kalai')) {
+        return Ok({ targetView: Role.DOCTOR, staffObj: getDefaultStaffForRole(Role.DOCTOR) });
+      }
+      if (lower.includes('nurse')) {
+        return Ok({ targetView: Role.NURSE, staffObj: getDefaultStaffForRole(Role.NURSE) });
+      }
+      return Ok({ targetView: Role.RECEPTIONIST, staffObj: getDefaultStaffForRole(Role.RECEPTIONIST) });
+    }
+
     function handleLogin(e) {
       e.preventDefault();
       const rawUser = document.getElementById('loginUsername').value.trim();
       if (!rawUser) return;
 
-      const lower = rawUser.toLowerCase();
-      let targetView = 'receptionist';
-
-      if (lower.includes('admin')) {
-        targetView = 'admin';
-      } else if (lower.includes('doc') || lower.includes('kalai')) {
-        targetView = 'doctor';
-      } else if (lower.includes('nurse')) {
-        targetView = 'nurse';
-      } else {
-        targetView = 'receptionist';
+      const authResult = resolveLoginCredentials(rawUser);
+      if (!authResult.ok) {
+        showToast(authResult.error);
+        addAppLog('AUTH', `Blocked login attempt: ${authResult.error}`);
+        return;
       }
 
-      appState.currentUser = rawUser;
-      addAppLog('AUTH', `Login successful for "${rawUser}" → routed to ${targetView.toUpperCase()} view.`);
+      const { targetView, staffObj } = authResult.value;
+      if ((targetView === Role.DOCTOR || targetView === Role.ADMIN) && isSmallScreen()) {
+        showToast('View is blocked in small view modes. Use a tablet, laptop, or desktop screen.');
+        return;
+      }
+
+      appState.currentUser = staffObj.name;
+      appState.currentStaffObj = staffObj;
+      appState.loggedInRole = targetView;
+      addAppLog('AUTH', `Login successful for ${staffObj.name} (${staffObj.id}) → ${targetView.toUpperCase()} view.`);
       switchView(targetView);
     }
 
-    function quickLogin(username, roleView) {
-      appState.currentUser = username;
-      document.getElementById('loginUsername').value = username;
-      addAppLog('AUTH', `Quick-login as "${username}" → ${roleView.toUpperCase()} view.`);
+    function quickLogin(staffIdOrUser, roleView) {
+      if ((roleView === Role.DOCTOR || roleView === Role.ADMIN) && isSmallScreen()) {
+        showToast('View is blocked in small view modes. Use a tablet, laptop, or desktop screen.');
+        return;
+      }
+
+      const lookup = findStaffByIdentifier(staffIdOrUser);
+      const staffObj = lookup.status === 'APPROVED' ? lookup.staff : getDefaultStaffForRole(roleView);
+      appState.currentUser = staffObj.name;
+      appState.currentStaffObj = staffObj;
+      appState.loggedInRole = roleView;
+      document.getElementById('loginUsername').value = staffObj.id;
+      addAppLog('AUTH', `Quick-login as ${staffObj.name} (${staffObj.id}) → ${roleView.toUpperCase()} view.`);
       switchView(roleView);
     }
 
     function logout() {
-      addAppLog('AUTH', `User "${appState.currentUser || 'staff'}" logged out.`);
+      addAppLog('AUTH', `User ${formatTopbarUserBadge(appState.currentStaffObj, appState.loggedInRole || appState.activeRole)} logged out.`);
       appState.currentUser = null;
+      appState.currentStaffObj = null;
+      appState.previewStaffObj = null;
+      appState.loggedInRole = null;
       appState.activeRole = null;
 
+      document.getElementById('viewportBlocker').classList.remove('active');
       document.getElementById('topbar').classList.add('hidden');
       document.getElementById('clinical-workspace').classList.remove('active');
       document.getElementById('view-admin').classList.remove('active');
@@ -2483,69 +3765,496 @@
     }
 
     function switchView(role) {
-      appState.activeRole = role;
-      if (!appState.currentUser) {
-        appState.currentUser = `demo.${role}`;
+      const baseRole = appState.loggedInRole || role;
+      const allowedViews = ALLOWED_VIEWS_BY_ROLE[baseRole] || [Role.RECEPTIONIST];
+      if (!allowedViews.includes(role)) {
+        showToast(`Access denied: ${baseRole.toUpperCase()} cannot view ${role.toUpperCase()} page.`);
+        return;
       }
 
-      // Show topbar & update active tab
+      if ((role === Role.DOCTOR || role === Role.ADMIN) && isSmallScreen()) {
+        showToast('View is blocked in small view modes. Expand screen width to ≥ 768px.');
+        if (!appState.activeRole) return;
+      }
+
+      appState.activeRole = role;
+      if (!appState.currentStaffObj) {
+        appState.currentStaffObj = getDefaultStaffForRole(baseRole);
+        appState.currentUser = appState.currentStaffObj.name;
+      }
+
       const topbar = document.getElementById('topbar');
       topbar.classList.remove('hidden');
-      document.getElementById('activeUserLabel').textContent = `${appState.currentUser} [${role.toUpperCase()}]`;
+      document.getElementById('activeUserLabel').textContent = formatTopbarUserBadge(appState.currentStaffObj, baseRole);
 
       document.querySelectorAll('.role-tab').forEach(tab => {
-        tab.classList.toggle('active', tab.dataset.view === role);
+        const viewName = tab.dataset.view;
+        tab.style.display = allowedViews.includes(viewName) ? 'inline-flex' : 'none';
+        tab.classList.toggle('active', viewName === role);
       });
 
-      // Hide login
       document.getElementById('view-login').classList.remove('active');
 
       const workspace = document.getElementById('clinical-workspace');
       const adminView = document.getElementById('view-admin');
 
-      if (role === 'admin') {
+      if (role === Role.ADMIN) {
         workspace.classList.remove('active');
         adminView.classList.remove('active');
-        void adminView.offsetWidth; // trigger reflow for smooth animation
+        void adminView.offsetWidth;
         adminView.classList.add('active');
 
-        // Ensure DB loads in strict read-only mode when entering Admin view
         appState.dbEditMode = false;
         syncDbEditButtons();
+        renderAdminStaffLists();
         renderAdminDbTable();
         renderAppLogs();
+        checkViewportRestriction();
         return;
       }
 
-      // Clinical roles: receptionist, nurse, doctor
       adminView.classList.remove('active');
       workspace.classList.remove('active');
       void workspace.offsetWidth;
       workspace.classList.add('active');
 
+      const docLetterhead = document.getElementById('doctorLetterhead');
+      const repModeBar = document.getElementById('receptionistModeBar');
+      const repSearchCard = document.getElementById('receptionistSearchCard');
+      const nurseLookupCard = document.getElementById('nurseLookupCard');
       const secPatient = document.getElementById('section-patient-details');
       const secVitals = document.getElementById('section-vitals');
       const secDoctor = document.getElementById('section-doctor');
 
       const repActions = document.getElementById('receptionistActions');
       const nurseActions = document.getElementById('nurseActions');
+      const nurseSwitchBtn = document.getElementById('nurseSwitchPatientBtn');
+      const detailsBadge = document.getElementById('patientDetailsBadge');
 
-      // Progressive role composition:
-      // Receptionist = Patient Details ONLY
-      // Nurse = Receptionist + Vitals & Clinical Summary
-      // Doctor = Nurse + Remaining Prescription Pad
-      secPatient.style.display = 'block';
-      secVitals.style.display = (role === 'nurse' || role === 'doctor') ? 'block' : 'none';
-      secDoctor.style.display = (role === 'doctor') ? 'block' : 'none';
+      docLetterhead.style.display = (role === Role.DOCTOR) ? 'flex' : 'none';
+      repModeBar.style.display = (role === Role.RECEPTIONIST) ? 'flex' : 'none';
+      repSearchCard.style.display = 'none';
+      nurseSwitchBtn.style.display = (role === Role.NURSE && appState.nursePatientLoaded) ? 'inline-flex' : 'none';
 
-      repActions.style.display = (role === 'receptionist') ? 'flex' : 'none';
-      nurseActions.style.display = (role === 'nurse') ? 'flex' : 'none';
+      Object.keys(appState.cardEditState).forEach(k => { appState.cardEditState[k] = false; });
+
+      switch (role) {
+        case Role.RECEPTIONIST:
+          setAllCardsEditableForReceptionist();
+          nurseLookupCard.style.display = 'none';
+          secPatient.style.display = 'block';
+          secVitals.style.display = 'none';
+          secDoctor.style.display = 'none';
+          repActions.style.display = 'flex';
+          nurseActions.style.display = 'none';
+          detailsBadge.textContent = 'Receptionist Desk';
+          setReceptionistMode(appState.repMode);
+          break;
+
+        case Role.NURSE:
+          repActions.style.display = 'none';
+          secDoctor.style.display = 'none';
+          detailsBadge.textContent = 'View-Only';
+
+          document.getElementById('visitRadioNew').disabled = true;
+          document.getElementById('visitRadioFollowup').disabled = true;
+          document.getElementById('visitTypeHint').textContent = 'Read-Only';
+
+          if (!appState.nursePatientLoaded) {
+            nurseLookupCard.style.display = 'block';
+            secPatient.style.display = 'none';
+            secVitals.style.display = 'none';
+            nurseActions.style.display = 'none';
+            const currentId = document.getElementById('ptId').value.trim();
+            if (currentId && !currentId.includes('Preview')) {
+              document.getElementById('nurseLookupId').value = currentId;
+            }
+          } else {
+            nurseLookupCard.style.display = 'none';
+            secPatient.style.display = 'block';
+            secVitals.style.display = 'block';
+            nurseActions.style.display = 'flex';
+            applyViewOnlyCardModes(Role.NURSE);
+          }
+          break;
+
+        case Role.DOCTOR: {
+          nurseLookupCard.style.display = 'none';
+          secPatient.style.display = 'block';
+          secVitals.style.display = 'block';
+          secDoctor.style.display = 'block';
+          repActions.style.display = 'none';
+          nurseActions.style.display = 'none';
+          detailsBadge.textContent = 'Doctor Consultation';
+
+          document.getElementById('visitRadioNew').disabled = true;
+          document.getElementById('visitRadioFollowup').disabled = true;
+          document.getElementById('visitTypeHint').textContent = 'Read-Only';
+
+          const ptIdInput = document.getElementById('ptId');
+          ptIdInput.disabled = false;
+          if (ptIdInput.value.includes('(Preview)')) {
+            ptIdInput.value = '';
+          }
+          ptIdInput.placeholder = 'Enter Patient ID to fetch (e.g., PAT-2026-0101)';
+          document.getElementById('ptIdConstraintHint').textContent = 'Editable • Fetch Patient';
+          document.getElementById('ptIdLookupBtn').style.display = 'inline-flex';
+
+          renderActiveDoctorDetails();
+          applyViewOnlyCardModes(Role.DOCTOR);
+          break;
+        }
+      }
+
+      syncActionButtonsEditLock();
+      checkViewportRestriction();
     }
 
     /* ========================================================================
-       4. RECEPTIONIST CONSTRAINTS & VALIDATIONS
+       3B. VIEW-ONLY CARD LOCKS & INDIVIDUAL EDIT BUTTONS (NURSE & DOCTOR)
        ======================================================================== */
-    // Constraint 2.1: Patient Name allows ONLY alphabets (A-Z, a-z), spaces, and '.'
+    function setAllCardsEditableForReceptionist() {
+      Object.keys(CARD_DOM_MAP).forEach(key => {
+        const btn = document.getElementById(`editBtn-${key}`);
+        if (btn) btn.style.display = 'none';
+        const el = document.getElementById(CARD_DOM_MAP[key]);
+        if (el) el.classList.remove('card-readonly-lock');
+      });
+    }
+
+    function applyViewOnlyCardModes(role) {
+      const activeKeys = role === Role.NURSE ? ['patient', 'vitals'] : Object.keys(CARD_DOM_MAP);
+
+      Object.keys(CARD_DOM_MAP).forEach(key => {
+        const btn = document.getElementById(`editBtn-${key}`);
+        if (!btn) return;
+        if (activeKeys.includes(key)) {
+          btn.style.display = 'inline-flex';
+          syncCardEditLock(key, appState.cardEditState[key]);
+        } else {
+          btn.style.display = 'none';
+        }
+      });
+    }
+
+    function toggleClinicalCardEdit(cardKey) {
+      appState.cardEditState[cardKey] = !appState.cardEditState[cardKey];
+      syncCardEditLock(cardKey, appState.cardEditState[cardKey]);
+      syncActionButtonsEditLock();
+      const stateLabel = appState.cardEditState[cardKey] ? 'Edit Mode unlocked' : 'View-Only Mode locked';
+      showToast(`${cardKey.charAt(0).toUpperCase() + cardKey.slice(1)} card: ${stateLabel}`);
+    }
+
+    function syncCardEditLock(cardKey, isEditable) {
+      const cardEl = document.getElementById(CARD_DOM_MAP[cardKey]);
+      const btn = document.getElementById(`editBtn-${cardKey}`);
+      if (!cardEl || !btn) return;
+
+      cardEl.classList.toggle('card-readonly-lock', !isEditable);
+      btn.textContent = isEditable ? '✓ Done' : '✎ Edit';
+      btn.classList.toggle('btn-primary', isEditable);
+      btn.classList.toggle('btn-outline', !isEditable);
+
+      if (cardKey === 'patient') {
+        if (appState.activeRole === Role.DOCTOR) {
+          document.getElementById('ptId').disabled = false;
+          document.getElementById('ptIdLookupBtn').style.display = 'inline-flex';
+        } else {
+          document.getElementById('ptId').disabled = true;
+          document.getElementById('ptIdLookupBtn').style.display = 'none';
+        }
+        document.getElementById('visitRadioNew').disabled = true;
+        document.getElementById('visitRadioFollowup').disabled = true;
+        setPatientFormFieldsDisabled(!isEditable, true);
+        return;
+      }
+
+      cardEl.querySelectorAll('input, textarea, select').forEach(ctrl => {
+        ctrl.disabled = ctrl.id === 'allergySpecify'
+          ? (!isEditable || document.getElementById('nkdaCheck').checked)
+          : !isEditable;
+      });
+
+      if (cardKey === 'followup') {
+        const fuInput = document.getElementById('nextFollowUpDisplay');
+        fuInput.style.pointerEvents = isEditable ? 'auto' : 'none';
+        fuInput.style.cursor = isEditable ? 'pointer' : 'not-allowed';
+      }
+    }
+
+    /* ========================================================================
+       4. RECEPTIONIST NEW / FOLLOW-UP / SEARCH PILL & CONSTRAINTS
+       ======================================================================== */
+    function getAutoPatientIdPreview() {
+      return `PAT-2026-${String(appState.nextAutoPatientNum).padStart(4, '0')}`;
+    }
+
+    function setReceptionistMode(mode) {
+      appState.repMode = mode;
+      const pillNew = document.getElementById('repPillNew');
+      const pillFollowup = document.getElementById('repPillFollowup');
+      const pillSearch = document.getElementById('repPillSearch');
+      const modeHint = document.getElementById('repModeHint');
+      const searchCard = document.getElementById('receptionistSearchCard');
+      const patientCard = document.getElementById('section-patient-details');
+
+      if (pillNew && pillFollowup && pillSearch) {
+        pillNew.classList.toggle('active', mode === RepMode.NEW);
+        pillFollowup.classList.toggle('active', mode === RepMode.FOLLOWUP);
+        pillSearch.classList.toggle('active', mode === RepMode.SEARCH);
+      }
+
+      if (mode === RepMode.SEARCH) {
+        modeHint.textContent = 'Search Mode: Filter by Patient ID, Name, or Mobile Number';
+        searchCard.style.display = 'block';
+        patientCard.style.display = 'none';
+        runReceptionistSearch();
+        document.getElementById('repSearchQuery').focus();
+        return;
+      }
+
+      searchCard.style.display = 'none';
+      patientCard.style.display = 'block';
+
+      const newRadio = document.getElementById('visitRadioNew');
+      const followupRadio = document.getElementById('visitRadioFollowup');
+      const visitHint = document.getElementById('visitTypeHint');
+      const ptIdInput = document.getElementById('ptId');
+      const idHint = document.getElementById('ptIdConstraintHint');
+      const lookupBtn = document.getElementById('ptIdLookupBtn');
+
+      if (mode === RepMode.NEW) {
+        modeHint.textContent = 'New Registration Mode: Auto-generating Patient ID';
+        newRadio.checked = true;
+        newRadio.disabled = false;
+        followupRadio.disabled = true;
+        visitHint.textContent = 'Follow-up disabled';
+
+        ptIdInput.disabled = true;
+        ptIdInput.value = `${getAutoPatientIdPreview()} (Preview)`;
+        idHint.textContent = 'Auto-Preview (Locked)';
+        lookupBtn.style.display = 'none';
+
+        setPatientFormFieldsDisabled(false, true);
+      } else {
+        modeHint.textContent = 'Follow-up Mode: Enter Patient ID to load registered details';
+        followupRadio.checked = true;
+        followupRadio.disabled = false;
+        newRadio.disabled = true;
+        visitHint.textContent = 'New disabled';
+
+        ptIdInput.disabled = false;
+        if (ptIdInput.value.includes('(Preview)')) {
+          ptIdInput.value = '';
+        }
+        ptIdInput.placeholder = 'Enter Patient ID (e.g., PAT-2026-0101)';
+        idHint.textContent = 'Required • Editable';
+        lookupBtn.style.display = 'inline-flex';
+
+        setPatientFormFieldsDisabled(true, true);
+        if (!ptIdInput.value) ptIdInput.focus();
+      }
+    }
+
+    function runReceptionistSearch() {
+      const field = document.getElementById('repSearchField').value;
+      const query = document.getElementById('repSearchQuery').value.trim().toLowerCase();
+      const resultsEl = document.getElementById('repSearchResultsList');
+
+      const matches = appState.databaseRecords.filter(rec => {
+        if (!query) return true;
+        const idVal = (rec.id || '').toLowerCase();
+        const nameVal = (rec.name || '').toLowerCase();
+        const phoneVal = `${rec.phone || ''} ${rec.altPhone || ''}`.toLowerCase();
+
+        switch (field) {
+          case 'id': return idVal.includes(query);
+          case 'name': return nameVal.includes(query);
+          case 'phone': return phoneVal.includes(query);
+          default: return idVal.includes(query) || nameVal.includes(query) || phoneVal.includes(query);
+        }
+      });
+
+      if (matches.length === 0) {
+        resultsEl.innerHTML = `<div style="padding: 1.25rem; text-align: center; color: var(--text-muted); font-size: 0.85rem;">No matching patient records found for "${escapeHtml(query)}".</div>`;
+        return;
+      }
+
+      resultsEl.innerHTML = matches.map(rec => `
+        <div class="search-result-card" onclick="selectSearchPatientToFollowup('${escapeHtml(rec.id)}')">
+          <div>
+            <div style="display: flex; align-items: center; gap: 0.55rem; margin-bottom: 0.25rem;">
+              <span class="active-user-badge" style="font-size: 0.74rem;">${escapeHtml(rec.id)}</span>
+              <strong style="font-size: 0.94rem; color: var(--text-main);">${escapeHtml(rec.name)}</strong>
+              <span class="constraint-hint">${escapeHtml(rec.gender || '')} • ${escapeHtml(rec.phone || '')}</span>
+            </div>
+            <div style="font-size: 0.8rem; color: var(--text-secondary);">${escapeHtml(rec.address || 'No address recorded')}</div>
+          </div>
+          <span class="btn btn-primary btn-sm" style="white-space: nowrap;">Select → Follow-up</span>
+        </div>
+      `).join('');
+    }
+
+    function selectSearchPatientToFollowup(patientId) {
+      const found = appState.databaseRecords.find(r => r.id === patientId);
+      if (!found) return;
+      setReceptionistMode(RepMode.FOLLOWUP);
+      populatePatientFormFromRecord(found, RepMode.FOLLOWUP);
+      setPatientFormFieldsDisabled(true, true);
+      showToast(`Loaded ${found.name} (${found.id}) into Follow-up mode.`);
+    }
+
+    function setPatientFormFieldsDisabled(disableDetails, keepVisitLocked = false) {
+      document.getElementById('ptName').disabled = disableDetails;
+      document.getElementById('ptPhone').disabled = disableDetails;
+      document.getElementById('ptAltPhone').disabled = disableDetails;
+      document.getElementById('ptAddress').disabled = disableDetails;
+
+      const dobEl = document.getElementById('ptDobDisplay');
+      dobEl.disabled = disableDetails;
+      dobEl.style.cursor = disableDetails ? 'not-allowed' : 'pointer';
+
+      document.querySelectorAll('input[name="ptGender"]').forEach(r => {
+        r.disabled = disableDetails;
+      });
+
+      if (!keepVisitLocked) {
+        document.getElementById('visitRadioNew').disabled = false;
+        document.getElementById('visitRadioFollowup').disabled = false;
+        document.getElementById('visitTypeHint').textContent = 'Select visit type';
+      }
+    }
+
+    function handleDobCalendarClick() {
+      const dobEl = document.getElementById('ptDobDisplay');
+      if (!dobEl.disabled) openCalendar('dob');
+    }
+
+    function lookupFollowupPatient() {
+      const ptIdEl = document.getElementById('ptId');
+      const rawId = ptIdEl.value.trim().toUpperCase();
+      if (!rawId) {
+        triggerShake(ptIdEl);
+        showToast('Enter a valid Patient ID (e.g., PAT-2026-0101).');
+        return;
+      }
+
+      const found = appState.databaseRecords.find(r => r.id.toUpperCase() === rawId);
+      if (!found) {
+        triggerShake(ptIdEl);
+        showToast(`No patient found for ID "${rawId}".`);
+        return;
+      }
+
+      if (appState.activeRole === Role.DOCTOR) {
+        populatePatientFormFromRecord(found);
+        ptIdEl.disabled = false;
+        document.getElementById('ptIdLookupBtn').style.display = 'inline-flex';
+        setPatientFormFieldsDisabled(!appState.cardEditState.patient, true);
+        addAppLog('CLINICAL', `Doctor fetched patient record ${found.name} (${found.id}).`);
+        showToast(`Fetched ${found.name} (${found.id}) for Doctor consultation.`);
+        return;
+      }
+
+      populatePatientFormFromRecord(found, RepMode.FOLLOWUP);
+      setPatientFormFieldsDisabled(true, true);
+      showToast(`Loaded patient details for ${found.name} (${found.id}).`);
+    }
+
+    function populatePatientFormFromRecord(rec, forcedVisitType = null) {
+      document.getElementById('ptId').value = rec.id;
+      document.getElementById('ptName').value = rec.name || '';
+      document.getElementById('ptPhone').value = rec.phone || '';
+      document.getElementById('ptAltPhone').value = rec.altPhone || '';
+      document.getElementById('ptAddress').value = rec.address || '';
+
+      if (rec.dob) {
+        document.getElementById('ptDobDisplay').value = rec.dob;
+        const ageMatch = rec.dob.match(/\(([^)]+)\)/);
+        document.getElementById('ptAgeComputed').textContent = `Age: ${ageMatch ? ageMatch[1] : rec.dob}`;
+      }
+
+      if (rec.gender) {
+        const gRadio = document.querySelector(`input[name="ptGender"][value="${rec.gender}"]`);
+        if (gRadio) gRadio.checked = true;
+      }
+
+      const vType = forcedVisitType || rec.visit;
+      if (vType) {
+        const vRadio = document.querySelector(`input[name="visitType"][value="${vType}"]`);
+        if (vRadio) vRadio.checked = true;
+      }
+    }
+
+    function handlePatientIdInput(inputEl) {
+      formatPatientIdWithHyphens(inputEl);
+      const isFollowupLookup = appState.activeRole === Role.RECEPTIONIST && appState.repMode === RepMode.FOLLOWUP;
+
+      if (isFollowupLookup) {
+        const match = appState.databaseRecords.find(r => r.id.toUpperCase() === inputEl.value);
+        if (match) {
+          populatePatientFormFromRecord(match, RepMode.FOLLOWUP);
+          setPatientFormFieldsDisabled(true, true);
+        }
+      } else if (appState.activeRole === Role.DOCTOR) {
+        const match = appState.databaseRecords.find(r => r.id.toUpperCase() === inputEl.value);
+        if (match) {
+          populatePatientFormFromRecord(match);
+          document.getElementById('ptId').disabled = false;
+          setPatientFormFieldsDisabled(!appState.cardEditState.patient, true);
+        }
+      }
+    }
+
+    function loadPatientForNurse() {
+      const lookupInput = document.getElementById('nurseLookupId');
+      const rawId = lookupInput.value.trim().toUpperCase();
+
+      if (!rawId) {
+        triggerShake(lookupInput);
+        showToast('Please enter a valid Patient ID to load vitals.');
+        return;
+      }
+
+      const existing = appState.databaseRecords.find(r => r.id.toUpperCase() === rawId);
+      if (existing) {
+        populatePatientFormFromRecord(existing);
+      } else {
+        document.getElementById('ptId').value = rawId;
+      }
+
+      document.getElementById('ptId').disabled = true;
+      document.getElementById('ptIdConstraintHint').textContent = 'Verified Patient ID';
+      document.getElementById('visitRadioNew').disabled = true;
+      document.getElementById('visitRadioFollowup').disabled = true;
+      document.getElementById('visitTypeHint').textContent = 'Read-Only';
+
+      appState.nursePatientLoaded = true;
+      Object.keys(appState.cardEditState).forEach(k => { appState.cardEditState[k] = false; });
+
+      document.getElementById('nurseLookupCard').style.display = 'none';
+      document.getElementById('section-patient-details').style.display = 'block';
+      document.getElementById('section-vitals').style.display = 'block';
+      document.getElementById('nurseActions').style.display = 'flex';
+      document.getElementById('nurseSwitchPatientBtn').style.display = 'inline-flex';
+
+      applyViewOnlyCardModes(Role.NURSE);
+      addAppLog('CLINICAL', `Nurse loaded patient ${rawId} into Vitals & Clinical Summary.`);
+      syncActionButtonsEditLock();
+      showToast(`Loaded patient ${rawId} in View-Only mode. Click ✎ Edit on any card to modify.`);
+    }
+
+    function resetNurseLookup() {
+      appState.nursePatientLoaded = false;
+      document.getElementById('nurseLookupCard').style.display = 'block';
+      document.getElementById('section-patient-details').style.display = 'none';
+      document.getElementById('section-vitals').style.display = 'none';
+      document.getElementById('nurseActions').style.display = 'none';
+      document.getElementById('nurseSwitchPatientBtn').style.display = 'none';
+      document.getElementById('nurseLookupId').value = '';
+      document.getElementById('nurseLookupId').focus();
+    }
+
     function enforceNameConstraint(inputEl) {
       const original = inputEl.value;
       const sanitized = original.replace(/[^A-Za-z.\s]/g, '');
@@ -2553,69 +4262,141 @@
 
       if (original !== sanitized) {
         inputEl.value = sanitized;
-        inputEl.classList.remove('animate-shake');
-        void inputEl.offsetWidth;
-        inputEl.classList.add('animate-shake');
+        triggerShake(inputEl);
         feedback.classList.add('visible');
         clearTimeout(inputEl._fbTimer);
         inputEl._fbTimer = setTimeout(() => {
           feedback.classList.remove('visible');
-          inputEl.classList.remove('animate-shake');
         }, 1800);
       }
-      syncPatientState();
     }
 
-    function syncPatientState() {
-      // Keeps live record synced for forwarding
-    }
+    function enforceIndianMobile(inputEl, feedbackId) {
+      let digits = inputEl.value.replace(/\D/g, '').slice(0, 10);
+      const feedback = document.getElementById(feedbackId);
 
-    function saveReceptionistRecord() {
-      const name = document.getElementById('ptName').value.trim();
-      const id = document.getElementById('ptId').value.trim() || `PT-${Math.floor(1000 + Math.random() * 9000)}`;
-      const phone = document.getElementById('ptPhone').value.trim();
-
-      if (!name) {
-        showToast('Please enter Patient Name (alphabets & "." only).');
-        document.getElementById('ptName').focus();
+      if (digits.length > 0 && !/^[6-9]/.test(digits)) {
+        inputEl.value = '';
+        triggerShake(inputEl);
+        feedback.textContent = 'Indian mobile number must start with 6, 7, 8, or 9.';
+        feedback.classList.add('visible');
         return;
       }
 
-      if (!document.getElementById('ptId').value.trim()) {
-        document.getElementById('ptId').value = id;
+      inputEl.value = digits;
+
+      if (digits.length === 0) {
+        feedback.classList.remove('visible');
+      } else if (digits.length < 10) {
+        feedback.textContent = `${10 - digits.length} more digit(s) required for valid 10-digit mobile.`;
+        feedback.classList.add('visible');
+      } else {
+        feedback.classList.remove('visible');
+      }
+    }
+
+    function isValidIndianMobileValue(val, isOptional) {
+      const cleaned = val.trim();
+      return cleaned === '' ? isOptional : /^[6-9]\d{9}$/.test(cleaned);
+    }
+
+    function triggerShake(el) {
+      el.classList.remove('animate-shake');
+      void el.offsetWidth;
+      el.classList.add('animate-shake');
+      setTimeout(() => el.classList.remove('animate-shake'), 350);
+    }
+
+    function saveReceptionistRecord() {
+      const ptIdInput = document.getElementById('ptId');
+
+      if (appState.repMode === RepMode.NEW) {
+        const name = document.getElementById('ptName').value.trim();
+        const phoneInput = document.getElementById('ptPhone');
+        const altPhoneInput = document.getElementById('ptAltPhone');
+        const phone = phoneInput.value.trim();
+        const altPhone = altPhoneInput.value.trim();
+
+        if (!name) {
+          showToast('Please enter Patient Name (alphabets & "." only).');
+          document.getElementById('ptName').focus();
+          return;
+        }
+
+        if (!isValidIndianMobileValue(phone, false)) {
+          triggerShake(phoneInput);
+          document.getElementById('ptPhoneFeedback').classList.add('visible');
+          showToast('Enter a valid 10-digit Indian Mobile Number starting with 6–9.');
+          phoneInput.focus();
+          return;
+        }
+
+        if (!isValidIndianMobileValue(altPhone, true)) {
+          triggerShake(altPhoneInput);
+          document.getElementById('ptAltPhoneFeedback').classList.add('visible');
+          showToast('Alternative Contact must be 10 digits starting with 6–9 (or leave empty).');
+          altPhoneInput.focus();
+          return;
+        }
+
+        const id = getAutoPatientIdPreview();
+        appState.nextAutoPatientNum++;
+        ptIdInput.value = id;
+
+        upsertDatabaseRecord({
+          id,
+          name,
+          dob: document.getElementById('ptDobDisplay').value || '',
+          gender: document.querySelector('input[name="ptGender"]:checked')?.value || 'F',
+          phone,
+          altPhone,
+          address: document.getElementById('ptAddress').value.trim(),
+          visit: RepMode.NEW,
+          bp: 'Pending',
+          impression: 'Awaiting Triage',
+          status: 'Forwarded to Nurse'
+        });
+
+        addAppLog('CLINICAL', `Receptionist registered new patient ${name} (${id}) and forwarded to Nurse.`);
+        showToast(`Registered ${name} (${id}) & forwarded to Nurse!`);
+      } else {
+        const id = ptIdInput.value.trim().toUpperCase();
+        const existing = appState.databaseRecords.find(r => r.id.toUpperCase() === id);
+        if (!existing) {
+          triggerShake(ptIdInput);
+          showToast('Please enter and fetch a valid registered Patient ID before forwarding.');
+          ptIdInput.focus();
+          return;
+        }
+
+        populatePatientFormFromRecord(existing, RepMode.FOLLOWUP);
+        upsertDatabaseRecord({
+          ...existing,
+          visit: RepMode.FOLLOWUP,
+          status: 'Forwarded to Nurse'
+        });
+
+        addAppLog('CLINICAL', `Receptionist checked in Follow-up patient ${existing.name} (${existing.id}) → forwarded to Nurse.`);
+        showToast(`Checked in Follow-up ${existing.name} (${existing.id})!`);
       }
 
-      const visit = document.querySelector('input[name="visitType"]:checked')?.value || 'New';
-      upsertDatabaseRecord({
-        id,
-        name,
-        phone: phone || '—',
-        visit,
-        bp: 'Pending',
-        impression: 'Awaiting Triage',
-        status: 'Forwarded to Nurse'
-      });
-
-      addAppLog('CLINICAL', `Receptionist registered patient ${name} (${id}) and forwarded to Nurse.`);
-      showToast(`Saved ${name} (${id}) & forwarded to Nurse!`);
-      switchView('nurse');
+      appState.nursePatientLoaded = true;
+      if (appState.loggedInRole === Role.ADMIN) {
+        switchView(Role.NURSE);
+      } else {
+        showToast('Patient record saved and queued for Nursing Triage.');
+      }
     }
 
     /* ========================================================================
        5. CUSTOM INTERACTIVE CALENDAR POPUP (AGE/DOB & NEXT FOLLOW-UP)
        ======================================================================== */
-    const MONTH_NAMES = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
-    ];
-
     function openCalendar(target) {
       appState.calendarTarget = target;
       const backdrop = document.getElementById('calendarBackdrop');
       const note = document.getElementById('calConstraintNote');
 
       if (target === 'dob') {
-        // Default to 25 years ago if nothing selected yet
         const base = appState.selectedDob || new Date(todayObj.getFullYear() - 25, todayObj.getMonth(), 1);
         appState.calViewYear = base.getFullYear();
         appState.calViewMonth = base.getMonth();
@@ -2686,8 +4467,7 @@
       const daysInMonth = new Date(appState.calViewYear, appState.calViewMonth + 1, 0).getDate();
 
       for (let i = 0; i < firstDayIdx; i++) {
-        const blank = document.createElement('div');
-        grid.appendChild(blank);
+        grid.appendChild(document.createElement('div'));
       }
 
       for (let d = 1; d <= daysInMonth; d++) {
@@ -2699,22 +4479,12 @@
         btn.className = 'cal-day';
         btn.textContent = d;
 
-        // Constraint 2.2: For Age/DOB, NO future date or current date can be selected
         if (appState.calendarTarget === 'dob') {
-          if (cellDate.getTime() >= todayObj.getTime()) {
-            btn.disabled = true;
-          }
-          if (appState.selectedDob && cellDate.getTime() === appState.selectedDob.getTime()) {
-            btn.classList.add('selected');
-          }
+          if (cellDate.getTime() >= todayObj.getTime()) btn.disabled = true;
+          if (appState.selectedDob && cellDate.getTime() === appState.selectedDob.getTime()) btn.classList.add('selected');
         } else {
-          // For Next Follow-up Date, disable past dates before today
-          if (cellDate.getTime() < todayObj.getTime()) {
-            btn.disabled = true;
-          }
-          if (appState.selectedFollowup && cellDate.getTime() === appState.selectedFollowup.getTime()) {
-            btn.classList.add('selected');
-          }
+          if (cellDate.getTime() < todayObj.getTime()) btn.disabled = true;
+          if (appState.selectedFollowup && cellDate.getTime() === appState.selectedFollowup.getTime()) btn.classList.add('selected');
         }
 
         btn.onclick = () => selectCalendarDate(cellDate);
@@ -2738,38 +4508,25 @@
     function computeAgeString(dob) {
       let years = todayObj.getFullYear() - dob.getFullYear();
       let months = todayObj.getMonth() - dob.getMonth();
-      if (todayObj.getDate() < dob.getDate()) {
-        months--;
-      }
+      if (todayObj.getDate() < dob.getDate()) months--;
       if (months < 0) {
         years--;
         months += 12;
       }
-      if (years <= 0) {
-        return `${Math.max(1, months)} mos`;
-      }
-      return `${years} yrs`;
+      return years <= 0 ? `${Math.max(1, months)} mos` : `${years} yrs`;
     }
 
     /* ========================================================================
-       6. NURSE VITALS CONSTRAINTS & MARKDOWN EDITOR
+       6. NURSE VITALS CONSTRAINTS & SAVE
        ======================================================================== */
     function enforceNumericBound(inputEl, maxVal, shakeContainerId = null) {
-      // Keep digits only, max 3 characters
       let cleaned = inputEl.value.replace(/\D/g, '').slice(0, 3);
       const targetBox = shakeContainerId ? document.getElementById(shakeContainerId) : inputEl;
 
-      if (cleaned !== '') {
-        const num = parseInt(cleaned, 10);
-        if (num > maxVal) {
-          // Block values exceeding upper limit
-          cleaned = cleaned.slice(0, -1);
-          targetBox.classList.remove('animate-shake');
-          void targetBox.offsetWidth;
-          targetBox.classList.add('animate-shake');
-          showToast(`Maximum allowed value is ${maxVal}`);
-          setTimeout(() => targetBox.classList.remove('animate-shake'), 400);
-        }
+      if (cleaned !== '' && parseInt(cleaned, 10) > maxVal) {
+        cleaned = cleaned.slice(0, -1);
+        triggerShake(targetBox);
+        showToast(`Maximum allowed value is ${maxVal}`);
       }
       inputEl.value = cleaned;
     }
@@ -2777,77 +4534,29 @@
     function toggleNkda() {
       const isNkda = document.getElementById('nkdaCheck').checked;
       const specifyInput = document.getElementById('allergySpecify');
-      if (isNkda) {
-        specifyInput.value = '';
-        specifyInput.disabled = true;
-        specifyInput.placeholder = 'Disabled (NKDA selected)';
-      } else {
-        specifyInput.disabled = false;
-        specifyInput.placeholder = 'Enter drug allergy details if not NKDA...';
-      }
-    }
-
-    function insertMdSyntax(textareaId, snippet) {
-      const ta = document.getElementById(textareaId);
-      const start = ta.selectionStart;
-      const end = ta.selectionEnd;
-      const val = ta.value;
-      ta.value = val.substring(0, start) + snippet + val.substring(end);
-      ta.focus();
-      ta.selectionStart = ta.selectionEnd = start + snippet.length;
-      ta.dispatchEvent(new Event('input'));
-    }
-
-    function renderStandardMarkdown(textareaId, previewId) {
-      const raw = document.getElementById(textareaId).value;
-      const preview = document.getElementById(previewId);
-
-      if (!raw.trim()) {
-        preview.innerHTML = '<span style="color:#94a3b8;font-style:italic;">Nothing entered yet...</span>';
-        return;
-      }
-
-      const lines = raw.split('\n');
-      let html = '';
-      let inUl = false;
-      let inOl = false;
-
-      lines.forEach(line => {
-        let escaped = escapeHtml(line)
-          .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-          .replace(/\*(.+?)\*/g, '<em>$1</em>');
-
-        if (/^\s*[-*]\s+/.test(escaped)) {
-          if (inOl) { html += '</ol>'; inOl = false; }
-          if (!inUl) { html += '<ul>'; inUl = true; }
-          html += `<li>${escaped.replace(/^\s*[-*]\s+/, '')}</li>`;
-        } else if (/^\s*\d+\.\s+/.test(escaped)) {
-          if (inUl) { html += '</ul>'; inUl = false; }
-          if (!inOl) { html += '<ol>'; inOl = true; }
-          html += `<li>${escaped.replace(/^\s*\d+\.\s+/, '')}</li>`;
-        } else {
-          if (inUl) { html += '</ul>'; inUl = false; }
-          if (inOl) { html += '</ol>'; inOl = false; }
-          if (escaped.trim()) html += `<p style="margin-bottom:0.25rem;">${escaped}</p>`;
-        }
-      });
-
-      if (inUl) html += '</ul>';
-      if (inOl) html += '</ol>';
-      preview.innerHTML = html;
+      specifyInput.value = isNkda ? '' : specifyInput.value;
+      specifyInput.disabled = isNkda;
+      specifyInput.placeholder = isNkda ? 'Disabled (NKDA selected)' : 'Enter drug allergy details if not NKDA...';
     }
 
     function saveNurseRecord() {
       const name = document.getElementById('ptName').value.trim() || 'Walk-in Patient';
-      const id = document.getElementById('ptId').value.trim() || 'PT-2026-NEW';
+      const rawId = document.getElementById('ptId').value.trim();
+      const id = rawId && !rawId.includes('(Preview)') ? rawId : getAutoPatientIdPreview();
       const sys = document.getElementById('vitalBpSys').value || '120';
       const dia = document.getElementById('vitalBpDia').value || '80';
 
+      const existing = appState.databaseRecords.find(r => r.id === id) || {};
       upsertDatabaseRecord({
+        ...existing,
         id,
         name,
-        phone: document.getElementById('ptPhone').value.trim() || '—',
-        visit: document.querySelector('input[name="visitType"]:checked')?.value || 'New',
+        dob: document.getElementById('ptDobDisplay').value || existing.dob || '',
+        gender: document.querySelector('input[name="ptGender"]:checked')?.value || existing.gender || 'F',
+        phone: document.getElementById('ptPhone').value.trim() || existing.phone || '—',
+        altPhone: document.getElementById('ptAltPhone').value.trim() || existing.altPhone || '',
+        address: document.getElementById('ptAddress').value.trim() || existing.address || '',
+        visit: document.querySelector('input[name="visitType"]:checked')?.value || existing.visit || RepMode.NEW,
         bp: `${sys}/${dia}`,
         impression: 'Vitals Recorded — Ready for MD',
         status: 'Forwarded to Doctor'
@@ -2855,46 +4564,64 @@
 
       addAppLog('CLINICAL', `Nurse recorded vitals (BP ${sys}/${dia}) for ${name} (${id}) → forwarded to Doctor.`);
       showToast('Vitals saved & forwarded to Doctor view!');
-      switchView('doctor');
+      if (appState.loggedInRole === Role.ADMIN && !isSmallScreen()) {
+        switchView(Role.DOCTOR);
+      }
     }
 
     /* ========================================================================
-       7. DOCTOR VIEW: SMART MEDICATION CHART & NUMBERED-LIST MARKDOWN
+       7. DOCTOR MEDICATION CHARTS, SMART DOSAGE & NUMBERED MARKDOWN LISTS
        ======================================================================== */
-    function addRxRow() {
-      const tbody = document.getElementById('rxTableBody');
-      const rowNum = tbody.children.length + 1;
-      const tr = document.createElement('tr');
+    function renderEmptyTableStates() {
+      const rxBody = document.getElementById('rxTableBody');
+      if (rxBody && rxBody.children.length === 0) {
+        rxBody.innerHTML = `<tr class="empty-table-row"><td colspan="8">No medicines added yet. Click "+ Add Medicine Row" above when required.</td></tr>`;
+      }
 
-      tr.innerHTML = `
+      const regBody = document.getElementById('regularMedBody');
+      if (regBody && regBody.children.length === 0) {
+        regBody.innerHTML = `<tr class="empty-table-row"><td colspan="8">No regular medications added yet. Click "+ Add Row" above when required.</td></tr>`;
+      }
+    }
+
+    function renumberTableRows(tbodyId) {
+      const tbody = document.getElementById(tbodyId);
+      if (!tbody) return;
+      Array.from(tbody.children).forEach((tr, idx) => {
+        const sno = tr.querySelector('.sno-cell');
+        if (sno) sno.textContent = idx + 1;
+      });
+    }
+
+    function removeMedRow(btnEl, tbodyId) {
+      const tr = btnEl.closest('tr');
+      if (tr) tr.remove();
+      renumberTableRows(tbodyId);
+      renderEmptyTableStates();
+    }
+
+    function buildMedicationRowHtml(rowNum, isRegular) {
+      const tbodyId = isRegular ? 'regularMedBody' : 'rxTableBody';
+      const medPlaceholder = isRegular ? 'e.g., Tab. Telmisartan 40mg' : 'e.g., Tab. Paracetamol 650mg';
+      const dosePlaceholder = isRegular ? '1-0-0-0 or q2h' : '1-0-0-1 or q2h';
+      const extraCols = isRegular
+        ? `<td><input type="text" class="tbl-input" placeholder="e.g., 2 years" /></td>
+           <td><input type="text" class="tbl-input" placeholder="Continue daily" /></td>`
+        : `<td><input type="text" class="tbl-input" placeholder="5 days" /></td>
+           <td><textarea class="tbl-textarea" rows="1" placeholder="e.g., SOS for fever >100°F"></textarea></td>`;
+
+      return `
         <td class="sno-cell">${rowNum}</td>
-        <td>
-          <input type="text" class="tbl-input" placeholder="e.g., Tab. Paracetamol 650mg" />
-        </td>
+        <td><input type="text" class="tbl-input" placeholder="${medPlaceholder}" /></td>
         <td>
           <div class="combo-wrap">
-            <input
-              type="text"
-              class="tbl-input"
-              placeholder="Tablet / Syrup"
-              onfocus="openDropdown(this)"
-              oninput="filterFormDropdown(this)"
-            />
-            <div class="smart-dropdown">
-              <div class="smart-opt" onclick="pickComboOption(this, 'Tablet')">Tablet <small>Pre-defined</small></div>
-              <div class="smart-opt" onclick="pickComboOption(this, 'Syrup')">Syrup <small>Pre-defined</small></div>
-            </div>
+            <input type="text" class="tbl-input" placeholder="Tablet / Syrup" onfocus="filterFormDropdown(this)" oninput="filterFormDropdown(this)" />
+            <div class="smart-dropdown"></div>
           </div>
         </td>
         <td>
           <div class="combo-wrap">
-            <input
-              type="text"
-              class="tbl-input vital-mono"
-              placeholder="1-0-0-1 or q2h"
-              oninput="handleSmartDosageInput(this)"
-              onfocus="handleSmartDosageInput(this)"
-            />
+            <input type="text" class="tbl-input vital-mono" placeholder="${dosePlaceholder}" onfocus="handleSmartDosageInput(this)" oninput="handleSmartDosageInput(this, event)" />
             <div class="smart-dropdown"></div>
           </div>
         </td>
@@ -2905,76 +4632,33 @@
             <option value="With Food">With Food</option>
           </select>
         </td>
-        <td>
-          <input type="text" class="tbl-input" placeholder="5 days" />
-        </td>
-        <td>
-          <textarea class="tbl-textarea" rows="1" placeholder="Special instructions..."></textarea>
+        ${extraCols}
+        <td style="text-align: center; vertical-align: middle;">
+          <button type="button" class="btn btn-danger-soft btn-sm" style="padding: 0.3rem 0.55rem;" title="Remove row" onclick="removeMedRow(this, '${tbodyId}')">✕</button>
         </td>
       `;
+    }
+
+    function addRxRow() {
+      const tbody = document.getElementById('rxTableBody');
+      if (!tbody) return;
+      const emptyRow = tbody.querySelector('.empty-table-row');
+      if (emptyRow) emptyRow.remove();
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = buildMedicationRowHtml(tbody.children.length + 1, false);
       tbody.appendChild(tr);
     }
 
     function addRegularMedRow() {
       const tbody = document.getElementById('regularMedBody');
-      const rowNum = tbody.children.length + 1;
+      if (!tbody) return;
+      const emptyRow = tbody.querySelector('.empty-table-row');
+      if (emptyRow) emptyRow.remove();
+
       const tr = document.createElement('tr');
-
-      tr.innerHTML = `
-        <td class="sno-cell">${rowNum}</td>
-        <td>
-          <input type="text" class="tbl-input" placeholder="e.g., Amlodipine 5mg" />
-        </td>
-        <td>
-          <div class="combo-wrap">
-            <input
-              type="text"
-              class="tbl-input"
-              placeholder="Tablet / Syrup"
-              onfocus="openDropdown(this)"
-              oninput="filterFormDropdown(this)"
-            />
-            <div class="smart-dropdown">
-              <div class="smart-opt" onclick="pickComboOption(this, 'Tablet')">Tablet <small>Pre-defined</small></div>
-              <div class="smart-opt" onclick="pickComboOption(this, 'Syrup')">Syrup <small>Pre-defined</small></div>
-            </div>
-          </div>
-        </td>
-        <td>
-          <div class="combo-wrap">
-            <input
-              type="text"
-              class="tbl-input vital-mono"
-              placeholder="1-0-0-1 or q2h"
-              oninput="handleSmartDosageInput(this)"
-              onfocus="handleSmartDosageInput(this)"
-            />
-            <div class="smart-dropdown"></div>
-          </div>
-        </td>
-        <td>
-          <select class="tbl-input">
-            <option value="After Food">After Food</option>
-            <option value="Before Food">Before Food</option>
-            <option value="With Food">With Food</option>
-          </select>
-        </td>
-        <td>
-          <input type="text" class="tbl-input" placeholder="e.g., 2 years" />
-        </td>
-        <td>
-          <input type="text" class="tbl-input" placeholder="Single line remarks..." />
-        </td>
-      `;
+      tr.innerHTML = buildMedicationRowHtml(tbody.children.length + 1, true);
       tbody.appendChild(tr);
-    }
-
-    function openDropdown(inputEl) {
-      document.querySelectorAll('.smart-dropdown.open').forEach(dd => dd.classList.remove('open'));
-      const dd = inputEl.parentElement.querySelector('.smart-dropdown');
-      if (dd && dd.innerHTML.trim() !== '') {
-        dd.classList.add('open');
-      }
     }
 
     function filterFormDropdown(inputEl) {
@@ -2993,20 +4677,15 @@
 
     function pickComboOption(optEl, value) {
       const wrap = optEl.closest('.combo-wrap');
-      const input = wrap.querySelector('input');
-      input.value = value;
+      wrap.querySelector('input').value = value;
       wrap.querySelector('.smart-dropdown').classList.remove('open');
     }
 
-    /**
-     * Constraint 4.1.6: Dosage & Freq.
-     * - Start letter either 'q' or '1' (also supports '0' slots)
-     * - If '1' is given: automatically formats/populates max 4 slots like 1-0-0-1 or 1-1-0-1
-     * - If 'q' is given: shows q2h (and hourly intervals) on dropdown
-     */
-    function handleSmartDosageInput(inputEl) {
+    function handleSmartDosageInput(inputEl, evt) {
       const dd = inputEl.parentElement.querySelector('.smart-dropdown');
-      let raw = inputEl.value.trim();
+      const inputType = evt && evt.inputType ? evt.inputType : '';
+      const isDeleting = inputType.startsWith('delete');
+      const raw = inputEl.value.trim();
 
       if (!raw) {
         dd.innerHTML = `
@@ -3019,32 +4698,26 @@
       }
 
       const firstChar = raw[0].toLowerCase();
-
-      // Enforce starting character rule: must start with '1' or 'q'
       if (firstChar !== '1' && firstChar !== 'q') {
         inputEl.value = '';
-        inputEl.classList.remove('animate-shake');
-        void inputEl.offsetWidth;
-        inputEl.classList.add('animate-shake');
+        triggerShake(inputEl);
         showToast('Dosage must start with "1" (e.g., 1-0-0-1) or "q" (e.g., q2h)');
         dd.classList.remove('open');
         return;
       }
 
       if (firstChar === '1') {
-        // Extract up to 4 binary dose digits (1 or 0) and auto-format with hyphens
         const digits = raw.replace(/[^01]/g, '').slice(0, 4).split('');
-        if (digits.length === 1) {
-          // Auto-populate default 1-0-0-1 pattern on initial '1' while allowing user to type further digits
+
+        if (!isDeleting && digits.length === 1 && raw === '1') {
           inputEl.value = '1-0-0-1';
-          // Select the trailing '-0-0-1' so typing next digit seamlessly updates the 4-slot pattern
           setTimeout(() => {
-            if (document.activeElement === inputEl) {
-              inputEl.setSelectionRange(1, 7);
-            }
+            if (document.activeElement === inputEl) inputEl.setSelectionRange(1, 7);
           }, 0);
-        } else {
+        } else if (!isDeleting && digits.length > 1) {
           inputEl.value = digits.join('-');
+        } else if (isDeleting) {
+          inputEl.value = raw.replace(/[^01-]/g, '').replace(/-+$/, '');
         }
 
         dd.innerHTML = `
@@ -3054,7 +4727,7 @@
           <div class="smart-opt" onclick="pickComboOption(this, '1-1-1-1')">1-1-1-1 <small>4x Daily</small></div>
         `;
         dd.classList.add('open');
-      } else if (firstChar === 'q') {
+      } else {
         const qOptions = ['q2h', 'q4h', 'q6h', 'q8h', 'q12h'];
         const filtered = qOptions.filter(opt => opt.startsWith(raw.toLowerCase()));
         const list = filtered.length ? filtered : qOptions;
@@ -3066,34 +4739,71 @@
       }
     }
 
-    /**
-     * Constraints 4.1.9, 4.1.11, 4.1.13:
-     * Markdown fields restricted ONLY to numbered lists (1., 2., 3...)
-     */
-    function handleNumberedListKeydown(e, textareaEl) {
+    function initNumberedListOnFocus(textareaEl) {
+      if (textareaEl.value.trim() === '') {
+        textareaEl.value = '1. ';
+        setTimeout(() => textareaEl.setSelectionRange(3, 3), 0);
+      }
+    }
+
+    function handleNumberedListKeydown(e, textareaEl, previewId) {
+      const pos = textareaEl.selectionStart;
+      const end = textareaEl.selectionEnd;
+      const val = textareaEl.value;
+
       if (e.key === 'Enter') {
         e.preventDefault();
-        const lines = textareaEl.value.split('\n');
-        const nextNum = lines.filter(l => l.trim() !== '').length + 1;
-        const pos = textareaEl.selectionStart;
-        const prefix = textareaEl.value.length > 0 && !textareaEl.value.endsWith('\n') ? '\n' : '';
-        const insertion = `${prefix}${nextNum}. `;
-        textareaEl.value = textareaEl.value.slice(0, pos) + insertion + textareaEl.value.slice(pos);
-        textareaEl.selectionStart = textareaEl.selectionEnd = pos + insertion.length;
-        textareaEl.dispatchEvent(new Event('input'));
+        const before = val.slice(0, pos);
+        const after = val.slice(end);
+        const nextNum = before.split('\n').length + 1;
+        const insertStr = `\n${nextNum}. `;
+
+        textareaEl.value = reindexNumberedLines(before + insertStr + after);
+        const newCursor = before.length + insertStr.length;
+        textareaEl.setSelectionRange(newCursor, newCursor);
+        renderNumberedMarkdownPreview(textareaEl, previewId);
+        return;
       }
+
+      if (e.key === 'Backspace' && pos === end && pos > 0) {
+        const textBeforeCursor = val.slice(0, pos);
+        const matchEmptyPrefix = textBeforeCursor.match(/\n(\d+\.\s*)$/);
+
+        if (matchEmptyPrefix) {
+          e.preventDefault();
+          const newBefore = textBeforeCursor.slice(0, textBeforeCursor.length - matchEmptyPrefix[0].length);
+          textareaEl.value = reindexNumberedLines(newBefore + val.slice(pos));
+          textareaEl.setSelectionRange(newBefore.length, newBefore.length);
+          renderNumberedMarkdownPreview(textareaEl, previewId);
+          return;
+        }
+
+        if (pos <= 3 && /^1\.\s*$/.test(val)) {
+          e.preventDefault();
+          textareaEl.value = '';
+          renderNumberedMarkdownPreview(textareaEl, previewId);
+        }
+      }
+    }
+
+    function reindexNumberedLines(text) {
+      if (!text.trim()) return '';
+      return text.split('\n').map((line, idx) => {
+        const content = line.replace(/^\s*(?:\d+[.)]\s*|[-*+#>]+\s*)/, '');
+        return `${idx + 1}. ${content}`;
+      }).join('\n');
     }
 
     function appendNumberedItem(textareaId) {
       const ta = document.getElementById(textareaId);
-      const nonEmpty = ta.value.split('\n').filter(l => l.trim() !== '');
-      const nextNum = nonEmpty.length + 1;
-      ta.value = nonEmpty.length === 0 ? `1. ` : `${ta.value.trimEnd()}\n${nextNum}. `;
+      const lines = ta.value.trim() === '' ? [] : ta.value.split('\n');
+      ta.value = lines.length === 0 ? '1. ' : `${reindexNumberedLines(ta.value)}\n${lines.length + 1}. `;
       ta.focus();
+      ta.setSelectionRange(ta.value.length, ta.value.length);
       ta.dispatchEvent(new Event('input'));
     }
 
-    function enforceNumberedMarkdown(textareaEl, previewId) {
+    function renderNumberedMarkdownPreview(textareaEl, previewId) {
       const raw = textareaEl.value;
       const preview = document.getElementById(previewId);
 
@@ -3102,36 +4812,21 @@
         return;
       }
 
-      // Normalize every non-empty line to strict numbered list syntax (strip bullets/headings/etc.)
-      const lines = raw.split('\n');
-      let counter = 1;
-      const normalizedLines = lines.map(line => {
-        if (!line.trim()) return '';
-        const stripped = line.replace(/^\s*(?:[-*+#>]+|\d+[.)])\s*/, '');
-        const formatted = `${counter}. ${stripped}`;
-        counter++;
-        return formatted;
-      });
+      const items = raw
+        .split('\n')
+        .map(line => line.replace(/^\s*(?:\d+[.)]\s*|[-*+#>]+\s*)/, '').trim())
+        .filter(Boolean);
 
-      const normalizedText = normalizedLines.join('\n');
-      if (normalizedText !== raw) {
-        const cursor = textareaEl.selectionStart;
-        textareaEl.value = normalizedText;
-        textareaEl.setSelectionRange(cursor, cursor);
+      if (items.length === 0) {
+        preview.innerHTML = '<span style="color:#94a3b8;font-style:italic;">Numbered items will render here...</span>';
+        return;
       }
 
-      // Render strictly as an ordered list (<ol>)
-      const itemsHtml = normalizedLines
-        .filter(l => l.trim() !== '')
-        .map(l => `<li>${escapeHtml(l.replace(/^\d+\.\s*/, ''))}</li>`)
-        .join('');
-
-      preview.innerHTML = `<ol>${itemsHtml}</ol>`;
+      preview.innerHTML = `<ol>${items.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ol>`;
     }
 
     function renderComorbidCheckboxes() {
-      const grid = document.getElementById('comorbidGrid');
-      grid.innerHTML = COMORBID_OPTIONS.map(cond => `
+      document.getElementById('comorbidGrid').innerHTML = COMORBID_OPTIONS.map(cond => `
         <label class="comorbid-item" data-cond="${cond}">
           <input type="checkbox" value="${cond}" onchange="handleComorbidChange(this)" />
           <span>${cond}</span>
@@ -3142,79 +4837,182 @@
     function handleComorbidChange(checkboxEl) {
       const allBoxes = Array.from(document.querySelectorAll('#comorbidGrid input[type="checkbox"]'));
       if (checkboxEl.value === 'None' && checkboxEl.checked) {
-        allBoxes.forEach(cb => {
-          if (cb.value !== 'None') cb.checked = false;
-        });
+        allBoxes.forEach(cb => { if (cb.value !== 'None') cb.checked = false; });
       } else if (checkboxEl.value !== 'None' && checkboxEl.checked) {
         const noneBox = allBoxes.find(cb => cb.value === 'None');
         if (noneBox) noneBox.checked = false;
       }
 
-      allBoxes.forEach(cb => {
-        cb.closest('.comorbid-item').classList.toggle('checked', cb.checked);
-      });
+      allBoxes.forEach(cb => cb.closest('.comorbid-item').classList.toggle('checked', cb.checked));
     }
 
     function saveDoctorPrescription() {
       const name = document.getElementById('ptName').value.trim() || 'Walk-in Patient';
-      const id = document.getElementById('ptId').value.trim() || 'PT-2026-RX';
+      const rawId = document.getElementById('ptId').value.trim();
+      const id = rawId && !rawId.includes('(Preview)') ? rawId : getAutoPatientIdPreview();
       const impression = document.getElementById('docImpression').value.trim() || 'Clinical Consultation Completed';
       const sys = document.getElementById('vitalBpSys').value || '120';
       const dia = document.getElementById('vitalBpDia').value || '80';
 
+      const activeDoc =
+        (appState.loggedInRole === Role.ADMIN && appState.previewStaffObj && appState.previewStaffObj.roleKey === Role.DOCTOR)
+          ? appState.previewStaffObj
+          : (appState.currentStaffObj && appState.currentStaffObj.roleKey === Role.DOCTOR)
+            ? appState.currentStaffObj
+            : getDefaultStaffForRole(Role.DOCTOR);
+      const docDisplay = activeDoc.fullName || `Dr. ${activeDoc.name}`;
+
+      const existing = appState.databaseRecords.find(r => r.id === id) || {};
       upsertDatabaseRecord({
+        ...existing,
         id,
         name,
-        phone: document.getElementById('ptPhone').value.trim() || '—',
-        visit: document.querySelector('input[name="visitType"]:checked')?.value || 'New',
+        phone: document.getElementById('ptPhone').value.trim() || existing.phone || '—',
+        visit: document.querySelector('input[name="visitType"]:checked')?.value || existing.visit || RepMode.NEW,
         bp: `${sys}/${dia}`,
         impression,
         status: 'Rx Issued'
       });
 
-      addAppLog('CLINICAL', `Dr. Kalaiarasan finalized prescription for ${name} (${id}) — Impression: "${impression}".`);
+      addAppLog('CLINICAL', `${docDisplay} finalized prescription for ${name} (${id}) — Impression: "${impression}".`);
       showToast('Prescription saved to clinical database!');
     }
 
     /* ========================================================================
-       8. ADMIN VIEW: STAFF POPUPS, LOGS & DB READ-ONLY / EDIT OPTION
+       8. ADMIN VIEW: STAFF POPUPS, PRIMARY DOCTOR, APPROVALS, LOGS & DB
        ======================================================================== */
+    function canApproveRegistrations() {
+      return appState.activeRole === Role.ADMIN ||
+        (appState.activeRole === Role.DOCTOR && Boolean(appState.currentStaffObj?.isPrimary));
+    }
+
+    function approvePendingRegistration(pendingId) {
+      if (!canApproveRegistrations()) {
+        showToast('Only Primary Doctor or Admin can approve staff registrations.');
+        return;
+      }
+
+      const idx = appState.pendingRegistrations.findIndex(p => p.id === pendingId);
+      if (idx === -1) return;
+      const [rawPending] = appState.pendingRegistrations.splice(idx, 1);
+      const approvedUser = { ...rawPending, approved: true, status: 'Active' };
+
+      switch (approvedUser.roleKey) {
+        case Role.RECEPTIONIST:
+          appState.staffAccounts.receptionists = [approvedUser, ...appState.staffAccounts.receptionists];
+          break;
+        case Role.NURSE:
+          appState.staffAccounts.nurses = [approvedUser, ...appState.staffAccounts.nurses];
+          break;
+        case Role.DOCTOR:
+          appState.staffAccounts.doctors = [approvedUser, ...appState.staffAccounts.doctors];
+          break;
+      }
+
+      renderAdminStaffLists();
+      addAppLog('AUTH', `Approved registration for ${approvedUser.name} (${approvedUser.id}).`);
+      showToast(`Approved ${approvedUser.name} (${approvedUser.id})!`);
+    }
+
+    function assignPrimaryDoctorFromSelect() {
+      const sel = document.getElementById('adminPrimaryDocSelect');
+      if (sel && sel.value) assignPrimaryDoctor(sel.value);
+    }
+
+    function assignPrimaryDoctor(docId, evt) {
+      if (evt) evt.stopPropagation();
+      if (appState.loggedInRole !== Role.ADMIN && appState.activeRole !== Role.ADMIN) {
+        showToast('Only an Admin can assign the Primary Doctor.');
+        return;
+      }
+
+      let assignedDoc = null;
+      appState.staffAccounts.doctors = appState.staffAccounts.doctors.map(doc => {
+        const isPrimary = doc.id === docId;
+        const updated = { ...doc, isPrimary };
+        if (isPrimary) assignedDoc = updated;
+        return updated;
+      });
+
+      renderAdminStaffLists();
+      if (assignedDoc) {
+        addAppLog('AUTH', `Admin assigned ${assignedDoc.name} (${assignedDoc.id}) as Primary Doctor.`);
+        showToast(`${assignedDoc.name} (${assignedDoc.id}) is now the Primary Doctor.`);
+      }
+    }
+
     function renderAdminStaffLists() {
-      const renderGroup = (list, containerId, badgeId) => {
+      const primarySelect = document.getElementById('adminPrimaryDocSelect');
+      if (primarySelect) {
+        primarySelect.innerHTML = appState.staffAccounts.doctors.map(doc =>
+          `<option value="${escapeHtml(doc.id)}" ${doc.isPrimary ? 'selected' : ''}>${escapeHtml(doc.name)} (${escapeHtml(doc.id)})${doc.isPrimary ? ' — Current Primary' : ''}</option>`
+        ).join('');
+      }
+
+      const pendingCard = document.getElementById('pendingApprovalsCard');
+      const pendingList = document.getElementById('pendingApprovalsList');
+      const pendingBadge = document.getElementById('pendingCountBadge');
+
+      if (pendingCard && pendingList) {
+        if (appState.pendingRegistrations.length > 0 && canApproveRegistrations()) {
+          pendingCard.style.display = 'block';
+          pendingBadge.textContent = `${appState.pendingRegistrations.length} Pending`;
+          pendingList.innerHTML = appState.pendingRegistrations.map(p => `
+            <div class="staff-item" style="background: #ffffff; cursor: default;">
+              <div class="staff-item-info">
+                <strong>${escapeHtml(p.name)} <span class="pending-approval-pill">${escapeHtml(p.role)}</span></strong>
+                <span>${escapeHtml(p.id)} • @${escapeHtml(p.username)} • ${escapeHtml(p.phone)}</span>
+              </div>
+              <button type="button" class="btn btn-teal btn-sm" onclick="approvePendingRegistration('${escapeHtml(p.id)}')">
+                ✓ Approve Account
+              </button>
+            </div>
+          `).join('');
+        } else {
+          pendingCard.style.display = 'none';
+        }
+      }
+
+      const isAdmin = appState.loggedInRole === Role.ADMIN || appState.activeRole === Role.ADMIN;
+      const renderGroup = (list, containerId, badgeId, isDoctorList = false) => {
         document.getElementById(badgeId).textContent = list.length;
-        const container = document.getElementById(containerId);
-        container.innerHTML = list.map((person, idx) => `
+        document.getElementById(containerId).innerHTML = list.map(person => `
           <div class="staff-item" onclick="openStaffModal('${person.id}')">
             <div class="staff-item-info">
-              <strong>${escapeHtml(person.name)}</strong>
+              <strong style="display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;">
+                ${escapeHtml(person.name)}
+                ${isDoctorList && person.isPrimary ? '<span class="primary-doc-pill">★ Primary Doctor</span>' : ''}
+              </strong>
               <span>${escapeHtml(person.id)} • ${escapeHtml(person.username)}</span>
             </div>
-            <span class="status-dot" title="${person.status}"></span>
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              ${isDoctorList && !person.isPrimary && isAdmin
+                ? `<button type="button" class="btn btn-outline btn-sm" style="padding: 0.25rem 0.55rem; font-size: 0.72rem;" onclick="assignPrimaryDoctor('${person.id}', event)">Set Primary</button>`
+                : ''}
+              <span class="status-dot" title="${person.status}"></span>
+            </div>
           </div>
         `).join('');
       };
 
-      renderGroup(appState.staffAccounts.receptionists, 'repAccountList', 'repCountBadge');
-      renderGroup(appState.staffAccounts.nurses, 'nurseAccountList', 'nurseCountBadge');
-      renderGroup(appState.staffAccounts.doctors, 'docAccountList', 'docCountBadge');
+      renderGroup(appState.staffAccounts.receptionists, 'repAccountList', 'repCountBadge', false);
+      renderGroup(appState.staffAccounts.nurses, 'nurseAccountList', 'nurseCountBadge', false);
+      renderGroup(appState.staffAccounts.doctors, 'docAccountList', 'docCountBadge', true);
     }
 
     function openStaffModal(staffId) {
-      const allStaff = [
-        ...appState.staffAccounts.receptionists,
-        ...appState.staffAccounts.nurses,
-        ...appState.staffAccounts.doctors
-      ];
-      const staff = allStaff.find(s => s.id === staffId);
+      const lookup = findStaffByIdentifier(staffId);
+      const staff = lookup.staff;
       if (!staff) return;
 
-      document.getElementById('modalStaffRoleBadge').textContent = staff.role;
-      document.getElementById('modalStaffName').textContent = staff.name;
+      document.getElementById('modalStaffRoleBadge').textContent = staff.isPrimary ? `${staff.role} • Primary Doctor` : staff.role;
+      document.getElementById('modalStaffName').textContent = staff.fullName || staff.name;
 
       const fields = [
         ['Staff ID', staff.id],
         ['Username', staff.username],
         staff.regNo ? ['Registration', staff.regNo] : null,
+        staff.roleKey === Role.DOCTOR ? ['Primary Doctor', staff.isPrimary ? 'Yes (Assigned)' : 'No'] : null,
         ['Phone', staff.phone],
         ['Email', staff.email],
         ['Shift / Timings', staff.shift],
@@ -3242,9 +5040,8 @@
     }
 
     function addAppLog(type, msg) {
-      const now = new Date();
-      const time = now.toTimeString().split(' ')[0];
-      appState.logs.unshift({ time, type, msg });
+      const time = new Date().toTimeString().split(' ')[0];
+      appState.logs = [{ time, type, msg }, ...appState.logs];
       renderAppLogs();
     }
 
@@ -3263,9 +5060,9 @@
     function upsertDatabaseRecord(rec) {
       const idx = appState.databaseRecords.findIndex(r => r.id === rec.id);
       if (idx >= 0) {
-        appState.databaseRecords[idx] = rec;
+        appState.databaseRecords = appState.databaseRecords.map((item, i) => (i === idx ? rec : item));
       } else {
-        appState.databaseRecords.unshift(rec);
+        appState.databaseRecords = [rec, ...appState.databaseRecords];
       }
       renderAdminDbTable();
     }
@@ -3289,7 +5086,7 @@
     }
 
     function toggleDbEditMode() {
-      appState.dbSnapshot = JSON.parse(JSON.stringify(appState.databaseRecords));
+      appState.dbSnapshot = appState.databaseRecords.map(r => ({ ...r }));
       appState.dbEditMode = true;
       syncDbEditButtons();
       renderAdminDbTable();
@@ -3298,12 +5095,13 @@
     }
 
     function saveDbChanges() {
-      const rows = document.querySelectorAll('#adminDbBody tr');
-      rows.forEach((tr, idx) => {
-        const inputs = tr.querySelectorAll('.db-cell-input');
-        inputs.forEach(inp => {
-          appState.databaseRecords[idx][inp.dataset.field] = inp.value;
+      const rows = Array.from(document.querySelectorAll('#adminDbBody tr'));
+      appState.databaseRecords = appState.databaseRecords.map((record, idx) => {
+        const updated = { ...record };
+        rows[idx]?.querySelectorAll('.db-cell-input').forEach(inp => {
+          updated[inp.dataset.field] = inp.value;
         });
+        return updated;
       });
 
       appState.dbEditMode = false;
@@ -3319,6 +5117,7 @@
         appState.databaseRecords = appState.dbSnapshot;
       }
       appState.dbEditMode = false;
+      appState.dbSnapshot = null;
       syncDbEditButtons();
       renderAdminDbTable();
       addAppLog('DB', 'Admin cancelled Database Edit Mode (changes discarded).');
@@ -3330,19 +5129,11 @@
       const cancelBtn = document.getElementById('dbCancelBtn');
       const badge = document.getElementById('adminDbStatusBadge');
 
-      if (appState.dbEditMode) {
-        editBtn.style.display = 'none';
-        saveBtn.style.display = 'inline-flex';
-        cancelBtn.style.display = 'inline-flex';
-        badge.textContent = 'EDIT MODE UNLOCKED';
-        badge.style.color = '#fde047';
-      } else {
-        editBtn.style.display = 'inline-flex';
-        saveBtn.style.display = 'none';
-        cancelBtn.style.display = 'none';
-        badge.textContent = 'READ-ONLY';
-        badge.style.color = '#ffffff';
-      }
+      editBtn.style.display = appState.dbEditMode ? 'none' : 'inline-flex';
+      saveBtn.style.display = appState.dbEditMode ? 'inline-flex' : 'none';
+      cancelBtn.style.display = appState.dbEditMode ? 'inline-flex' : 'none';
+      badge.textContent = appState.dbEditMode ? 'EDIT MODE UNLOCKED' : 'READ-ONLY';
+      badge.style.color = appState.dbEditMode ? '#fde047' : '#ffffff';
     }
 
     /* ========================================================================
@@ -3363,7 +5154,7 @@
       clearTimeout(toast._timer);
       toast._timer = setTimeout(() => {
         toast.classList.remove('show');
-      }, 2600);
+      }, 4500);
     }
   </script>
 </body>
